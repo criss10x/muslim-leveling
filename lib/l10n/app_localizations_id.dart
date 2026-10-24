@@ -1978,6 +1978,37 @@ class AppL10nId extends AppL10n {
   String get sqSourceHadis => 'Belajar Hadis';
 
   @override
+  String get chestBadgeFull => 'WAJIB HARI INI TUNTAS';
+
+  @override
+  String get chestBadgeMini => 'BELUM LENGKAP';
+
+  @override
+  String get chestTitleFull => 'Alhamdulillah, Lengkap!';
+
+  @override
+  String chestTitleMini(int done) {
+    return 'Alhamdulillah, $done Wajib';
+  }
+
+  @override
+  String get chestDescFull => 'Lima sholat wajib hari ini tuntas di waktunya.';
+
+  @override
+  String get chestDescMini => 'Belum lengkap 5/5. Semoga besok tersambung.';
+
+  @override
+  String get chestButton => 'BUKA CHEST';
+
+  @override
+  String get chestBarrier => 'chest harian terbuka';
+
+  @override
+  String chestSemantics(String title, String desc, String reward) {
+    return '$title. $desc. $reward di dalamnya.';
+  }
+
+  @override
   String get naikTitle => 'NAIK LEVEL!';
 
   @override

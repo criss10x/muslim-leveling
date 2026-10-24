@@ -2507,6 +2507,7 @@ class GameService {
         rewardEmoji: '✨',
         cosmeticId: null,
         levelsGained: newInfo.level - oldInfo.level,
+        done: todayWajibCount,
       );
     }
 
@@ -2526,6 +2527,7 @@ class GameService {
         levelsGained: 0,
         isShield: true,
         shieldCount: newShields,
+        done: todayWajibCount,
       );
     }
 
@@ -2565,6 +2567,7 @@ class GameService {
       rewardEmoji: cosmetic?.emoji ?? '✨',
       cosmeticId: cosmetic?.id,
       levelsGained: newInfo.level - oldInfo.level,
+      done: todayWajibCount,
     );
   }
 }
@@ -2579,6 +2582,10 @@ class ChestRevealState {
   final bool isShield; // true jika reward = freeze shield
   final int shieldCount; // total freeze shields setelah claim
 
+  /// Jumlah sholat wajib yang tercatat saat chest dibuka (3..5). Dipakai
+  /// judul mini chest ("Alhamdulillah, {done} Wajib"); chest penuh abaikan.
+  final int done;
+
   bool get isCosmetic => cosmeticId != null;
   bool get isDuplicate => false;
   const ChestRevealState({
@@ -2589,6 +2596,7 @@ class ChestRevealState {
     required this.levelsGained,
     this.isShield = false,
     this.shieldCount = 0,
+    this.done = 5,
   });
 }
 

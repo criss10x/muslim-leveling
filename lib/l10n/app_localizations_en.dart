@@ -1978,6 +1978,38 @@ class AppL10nEn extends AppL10n {
   String get sqSourceHadis => 'Study Hadith';
 
   @override
+  String get chestBadgeFull => 'TODAY\'S WAJIB COMPLETE';
+
+  @override
+  String get chestBadgeMini => 'NOT COMPLETE YET';
+
+  @override
+  String get chestTitleFull => 'Alhamdulillah, Complete!';
+
+  @override
+  String chestTitleMini(int done) {
+    return 'Alhamdulillah, $done Wajib';
+  }
+
+  @override
+  String get chestDescFull =>
+      'All five obligatory prayers are done today, on time.';
+
+  @override
+  String get chestDescMini => 'Not yet 5/5. Hope tomorrow gets complete.';
+
+  @override
+  String get chestButton => 'OPEN CHEST';
+
+  @override
+  String get chestBarrier => 'daily chest opened';
+
+  @override
+  String chestSemantics(String title, String desc, String reward) {
+    return '$title. $desc. $reward inside.';
+  }
+
+  @override
   String get naikTitle => 'LEVEL UP!';
 
   @override
