@@ -368,7 +368,7 @@ class SkyPalette {
 class AppSky {
   /// Opasitas dasar kartu hero Home di tema gelap supaya langit tembus.
   /// Dikunci oleh test/sky_contrast_test.dart — jangan ubah tanpa tes itu.
-  static const heroSkyAlpha = 0.72;
+  static const heroSkyAlpha = 0.80;
 
   static const subuh = SkyPalette(
     top: Color(0xFF080C26),
@@ -388,7 +388,7 @@ class AppSky {
     top: Color(0xFF0E3550),
     mid: Color(0xFF0A2438),
     horizon: Color(0xFF04101A),
-    glow: Color(0xFF21607C),
+    glow: Color(0xFF1C5269),
     glowCenter: Alignment(0, -1.2),
   );
   // Matahari rendah di barat. Oker redup — JANGAN digeser ke Emas Pahala.
