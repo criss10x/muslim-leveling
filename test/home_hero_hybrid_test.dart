@@ -114,7 +114,7 @@ void main() {
     },
   );
 
-  testWidgets('Home hero adds one restrained rank glow in dark mode', (
+  testWidgets('Home hero lets the prayer sky through in dark mode', (
     tester,
   ) async {
     await pumpHero(tester, preset: AppThemePreset.darkEmerald);
@@ -123,6 +123,21 @@ void main() {
       find.byKey(const Key('home-hero-card')),
     );
     final decoration = card.decoration! as BoxDecoration;
+    final background = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byKey(const Key('home-hero-card')),
+        matching: find.byWidgetPredicate((widget) {
+          if (widget is! DecoratedBox || widget.decoration is! BoxDecoration) {
+            return false;
+          }
+          final decoration = widget.decoration as BoxDecoration;
+          return decoration.gradient is RadialGradient &&
+              decoration.border != null;
+        }),
+      ),
+    );
+    final backgroundGradient =
+        (background.decoration as BoxDecoration).gradient! as RadialGradient;
     final pattern = tester.widget<CustomPaint>(
       find.byKey(const Key('home-hero-pattern')),
     );
@@ -135,7 +150,13 @@ void main() {
     final medallionInner = medallion.child! as Container;
     final medallionInnerDecoration =
         medallionInner.decoration! as BoxDecoration;
-    expect(decoration.boxShadow, hasLength(1));
+    // Kartu tembus: glow di bawahnya akan terlihat sebagai kabut hijau di
+    // dalam kartu, jadi dihapus. Pemisahan dibawa border + langit.
+    expect(decoration.boxShadow, isNull);
+    expect(
+      backgroundGradient.colors.last,
+      AppColors.surfaceContainerLow.withValues(alpha: AppSky.heroSkyAlpha),
+    );
     expect(find.byKey(const Key('home-hero-pattern')), findsOneWidget);
     expect(find.byKey(const Key('home-rank-medallion')), findsOneWidget);
     expect(find.byKey(const Key('home-xp-progress-fill')), findsOneWidget);

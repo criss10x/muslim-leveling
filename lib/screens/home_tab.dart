@@ -527,19 +527,17 @@ class _HomeTabState extends State<HomeTab> {
     final tierS = tier.inkSecondary;
     final heroAccent = light ? AppColors.primary : tier.inkPrimary;
     final heroWash = light ? AppColors.primaryContainer : tier.inkPrimary;
+    // Tema gelap: dasar hero tembus supaya langit waktu sholat terlihat
+    // (The Langit Waktu Rule). Alpha dikunci test/sky_contrast_test.dart.
+    final heroBase = light
+        ? AppColors.surfaceContainerLow
+        : AppColors.surfaceContainerLow.withValues(alpha: AppSky.heroSkyAlpha);
     return Container(
       key: const Key('home-hero-card'),
+      // Tanpa boxShadow: kartu tembus di tema gelap, glow emerald di bawahnya
+      // akan terlihat sebagai kabut hijau di dalam kartu.
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: light
-            ? null
-            : [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.22),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
-                ),
-              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -549,13 +547,13 @@ class _HomeTabState extends State<HomeTab> {
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow,
+                    color: heroBase,
                     gradient: RadialGradient(
                       center: Alignment.topRight,
                       radius: 1.4,
                       colors: [
                         heroWash.withValues(alpha: light ? 0.62 : 0.14),
-                        AppColors.surfaceContainerLow,
+                        heroBase,
                       ],
                     ),
                     borderRadius: BorderRadius.circular(AppRadius.xl),
