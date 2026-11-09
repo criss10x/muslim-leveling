@@ -109,7 +109,7 @@ Tes yang perlu disesuaikan:
 
 - `test/home_hero_hybrid_test.dart`: asersi warna hero tema gelap (alpha baru, tanpa `boxShadow`).
 - `test/home_hero_preview_test.dart`: golden tema gelap berubah. Regenerate di Ubuntu saja.
-- Semua tes yang merender `DashboardShell` atau `AmbientBackground` wajib mengunci jam lewat `GameService.setTestNow`, supaya hasilnya tidak bergantung pada jam CI.
+- Golden yang merender `AmbientBackground` wajib mengunci jam lewat `GameService.setTestNow`, supaya PNG-nya tidak bergantung pada jam CI. Per 2026-11-09 tidak ada golden seperti itu; tes non-golden yang merender `DashboardShell` tidak mengasersi warna langit, jadi tidak perlu dikunci.
 
 Gate sebelum commit: `flutter analyze` bersih dan seluruh `flutter test` hijau.
 
