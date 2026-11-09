@@ -339,6 +339,80 @@ class AppShadow {
   }
 }
 
+/// Langit waktu sholat — HANYA tema gelap. Lihat The Langit Waktu Rule di
+/// DESIGN.md: langit = informasi waktu, bukan hiasan, bukan hadiah.
+/// Gradient vertikal top → mid → horizon lalu memudar ke
+/// `AppColors.background` di 50% tinggi layar.
+class SkyPalette {
+  final Color top;
+  final Color mid;
+  final Color horizon;
+
+  /// Cahaya matahari; `null` = fase tanpa cahaya.
+  final Color? glow;
+  final Alignment glowCenter;
+
+  /// Bintang statis (Isya saja).
+  final bool stars;
+
+  const SkyPalette({
+    required this.top,
+    required this.mid,
+    required this.horizon,
+    this.glow,
+    this.glowCenter = Alignment.topCenter,
+    this.stars = false,
+  });
+}
+
+class AppSky {
+  /// Opasitas dasar kartu hero Home di tema gelap supaya langit tembus.
+  /// Dikunci oleh test/sky_contrast_test.dart — jangan ubah tanpa tes itu.
+  static const heroSkyAlpha = 0.72;
+
+  static const subuh = SkyPalette(
+    top: Color(0xFF080C26),
+    mid: Color(0xFF13214A),
+    horizon: Color(0xFF1C4659),
+  );
+  // Matahari rendah di timur.
+  static const dhuha = SkyPalette(
+    top: Color(0xFF0B2742),
+    mid: Color(0xFF0F3956),
+    horizon: Color(0xFF06141F),
+    glow: Color(0xFF4A3826),
+    glowCenter: Alignment(-0.76, -0.32),
+  );
+  // Matahari di atas.
+  static const dzuhur = SkyPalette(
+    top: Color(0xFF0E3550),
+    mid: Color(0xFF0A2438),
+    horizon: Color(0xFF04101A),
+    glow: Color(0xFF21607C),
+    glowCenter: Alignment(0, -1.2),
+  );
+  // Matahari rendah di barat. Oker redup — JANGAN digeser ke Emas Pahala.
+  static const ashar = SkyPalette(
+    top: Color(0xFF1B222D),
+    mid: Color(0xFF2A2519),
+    horizon: Color(0xFF110E08),
+    glow: Color(0xFF4D3417),
+    glowCenter: Alignment(0.76, -0.36),
+  );
+  // Bara gelap di ufuk — JANGAN digeser ke warna error.
+  static const maghrib = SkyPalette(
+    top: Color(0xFF170F30),
+    mid: Color(0xFF3A1730),
+    horizon: Color(0xFF672A22),
+  );
+  static const isya = SkyPalette(
+    top: Color(0xFF060A1A),
+    mid: Color(0xFF03060F),
+    horizon: Color(0xFF03060F),
+    stars: true,
+  );
+}
+
 class AppText {
   // decoration: TextDecoration.none di semua style — override DefaultTextStyle
   // apapun sumbernya (bug: underline kuning muncul di semua teks di device).
