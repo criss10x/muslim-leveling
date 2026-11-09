@@ -150,9 +150,10 @@ Ini HUD penjaga malam, bukan aplikasi ibadah yang ramah dan lembut. Lapangannya 
 hitam murni, bukan "dark mode" abu-abu — dan di atasnya ada beberapa sinyal: jade yang menandai
 apa yang sudah dikerjakan, emas yang menandai nikmat yang didapat, sian yang menandai waktu
 yang sedang berjalan. Seperti panel instrumen yang menyala dalam gelap, tidak ada elemen
-dekoratif: yang tampak di layar selalu berarti sesuatu. Kunang-kunang jade dan sian yang naik
-perlahan di latar adalah satu-satunya kehidupan yang tidak membawa informasi — dan itu memang
-sengaja, itu suasana malamnya.
+dekoratif: yang tampak di layar selalu berarti sesuatu. Di setengah atas layar, langit berganti mengikuti waktu sholat —
+indigo fajar, biru pagi, oker ashar, bara maghrib, malam berbintang — sehingga latar pun
+memberi tahu waktu. Kunang-kunang jade dan sian yang naik perlahan di latar adalah
+satu-satunya kehidupan yang tidak membawa informasi — dan itu memang sengaja, itu suasana malamnya.
 
 Kepadatan sedang dan tenang. Kartu-kartu membesar seperlunya lalu berhenti; angka jadi bintang
 utamanya, dibesarkan dengan huruf Sora yang tegas dan diwarnai emerald. Label kecil berhuruf
@@ -221,6 +222,8 @@ Dua belas nada netral dan tiga sinyal; seluruh sistem hidup dari disiplin "tidak
 
 **The Alpha Sebelum Kontras Rule.** Kontras diperiksa pada warna setelah alpha dicampur ke latar belakangnya, bukan pada warna token mentah. `emerald` dengan alpha 0,4 di atas hitam adalah warna yang berbeda.
 
+**The Langit Waktu Rule.** Langit di latar adalah informasi waktu, bukan hiasan dan bukan hadiah. Enam fase (Subuh, Dhuha, Dzuhur, Ashar, Maghrib, Isya) mengikuti jadwal sholat kota aktif dan berganti dengan crossfade. Langit hanya mengisi setengah atas layar; setengah bawah tetap kanvas. Ashar memakai oker redup dan tidak boleh menyerupai Emas Pahala. Maghrib memakai bara gelap dan tidak boleh menyerupai warna error. Hanya tema gelap yang punya langit. Token: `AppSky` di `app_theme.dart`.
+
 ## Typography
 
 **Display Font:** Sora (fallback sans-serif sistem)
@@ -247,7 +250,7 @@ Dua belas nada netral dan tiga sinyal; seluruh sistem hidup dari disiplin "tidak
 
 ## Layout
 
-Model spasialnya sederhana dan disiplin: satu kolom, skala 4/8, dan satu lapis latar (AmbientBackground) yang tetap di belakang semua tab. Tab hidup dalam `IndexedStack` di `DashboardShell`, jadi keadaan tiap tab bertahan saat berpindah — itu juga alasan tab tidak boleh memikul biaya render di luar layar.
+Model spasialnya sederhana dan disiplin: satu kolom, skala 4/8, dan satu lapis latar (AmbientBackground) yang tetap di belakang semua tab; di tema gelap lapisan ini memuat langit waktu sholat. Tab hidup dalam `IndexedStack` di `DashboardShell`, jadi keadaan tiap tab bertahan saat berpindah — itu juga alasan tab tidak boleh memikul biaya render di luar layar.
 
 Skala jarak: 4 (base), 8 (xs), 12 (sm), 16 (md, default), 24 (lg), 32 (xl), 40 (xxl). Jarak antar bagian memakai `md`/`lg`; jarak di dalam kartu memakai `md`, kecuali daftar padat yang boleh turun ke `sm`. Margin layar mengikuti `lg` di kiri-kanan. Konten memusat dengan lebar maksimum yang nyaman dibaca pada layar lebar; tidak ada tata letak multi-kolom di layar sempit.
 

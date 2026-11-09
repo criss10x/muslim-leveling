@@ -2,6 +2,19 @@
 
 All notable user-facing changes. Newest first.
 
+## [Unreleased]
+
+### Added
+- Latar di belakang semua tab (tema gelap) kini mengikuti waktu sholat: indigo
+  saat Subuh, biru pagi saat Dhuha (terbit sampai Dzuhur), langit tinggi saat
+  Dzuhur, oker redup saat Ashar, bara di ufuk saat Maghrib, dan malam
+  berbintang dari Isya sampai Subuh. Berganti pelan saat masuk waktu baru, dan
+  langsung kalau "kurangi animasi" aktif di HP.
+
+### Changed
+- Kartu hero di Home (tema gelap) sedikit tembus supaya langit waktu sholat
+  terlihat di baliknya; glow hijau di bawah kartu dihapus.
+
 ## [1.1.4] - 2026-09-27
 
 ### Added
