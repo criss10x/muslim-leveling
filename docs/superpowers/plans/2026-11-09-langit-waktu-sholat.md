@@ -325,6 +325,13 @@ double _contrast(Color a, Color b) {
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
 
+/// Judul rank (gradient inkPrimary → inkSecondary, teks besar) boleh turun
+/// maksimal 0,3 dari kontras kartu solid hari ini. Tinta tier gelap (Mythic
+/// Honor, Grandmaster, Epic) mepet 3:1, jadi langit apa pun yang lebih terang
+/// dari kartu pasti menurunkannya sedikit. Keputusan user 2026-11-09 bersama
+/// `AppSky.heroSkyAlpha = 0.80`.
+const _tierTolerance = 0.3;
+
 const _tiers = [
   'Warrior',
   'Elite',
@@ -377,8 +384,24 @@ void main() {
           check(where, 'primary', AppColors.primary, base, 4.5);
           for (final name in _tiers) {
             final tier = getTierVisualConfig(name);
-            check(where, '$name.inkPrimary', tier.inkPrimary, base, 3.0);
-            check(where, '$name.inkSecondary', tier.inkSecondary, base, 3.0);
+            final inks = {
+              'inkPrimary': tier.inkPrimary,
+              'inkSecondary': tier.inkSecondary,
+            };
+            inks.forEach((label, ink) {
+              // Tidak lebih buruk dari kartu solid hari ini. Tinta tier yang
+              // sudah gagal sebelum ada langit (mis. Mythic Immortal #111827,
+              // 1,01:1) bukan cakupan fitur ini — tapi langit tak boleh
+              // memperburuknya. Keputusan user 2026-11-09.
+              final today = _contrast(ink, AppColors.surfaceContainerLow);
+              check(
+                where,
+                '$name.$label',
+                ink,
+                base,
+                math.min(3.0, today) - _tierTolerance,
+              );
+            });
           }
           // Pojok kanan atas hero hampir tembus penuh (wash tier 14%).
           check('$where(raw)', 'onSurface', AppColors.onSurface, stop, 4.5);
@@ -401,7 +424,9 @@ void main() {
 - [ ] **Step 2: Jalankan**
 
 Run: `flutter test test/sky_contrast_test.dart`
-Expected: PASS. Perkiraan manual untuk kasus terburuk (maghrib/horizon, `onSurfaceVariant`) sekitar 9:1.
+Expected: PASS.
+
+**Hasil yang sudah diputuskan (2026-11-09, dihitung ulang tanpa Flutter):** `AppSky.heroSkyAlpha = 0.80`, glow Dzuhur digelapkan 15% dari `#21607C` menjadi `#1C5269`, toleransi tinta tier 0,3. Dengan nilai ini semua cek lulus (penurunan terburuk tinta tier 0,29). Step 3 dan 4 di bawah tidak dijalankan lagi; nilai di atas yang dipakai.
 
 - [ ] **Step 3: Kalau merah, setel sampai hijau**
 
