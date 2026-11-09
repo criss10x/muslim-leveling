@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import '../services/theme_service.dart';
+import '../services/game_service.dart';
+import '../services/sky_phase.dart';
 import '../theme/app_icons.dart';
 
 /// Glass panel — translucent surface with subtle border.
@@ -589,7 +592,8 @@ class GhostButton extends StatelessWidget {
   }
 }
 
-/// Reusable background — subtle dark gradient + small floating fireflies.
+/// Latar bersama semua tab. Tema gelap: langit waktu sholat (6 fase, lihat
+/// `sky_phase.dart`) + kunang-kunang. Tema terang: kanvas polos.
 class AmbientBackground extends StatefulWidget {
   final Widget child;
   const AmbientBackground({super.key, required this.child});
@@ -599,8 +603,10 @@ class AmbientBackground extends StatefulWidget {
 }
 
 class _AmbientBackgroundState extends State<AmbientBackground>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _fireflyController;
+  late SkyPhase _phase;
+  Timer? _phaseTimer;
 
   // ponytail: 8 small fireflies, cheap CustomPainter animation
   final List<_Firefly> _fireflies = List.generate(
@@ -623,13 +629,40 @@ class _AmbientBackgroundState extends State<AmbientBackground>
     // fireflies that never get drawn.
     if (!isLightTheme) _fireflyController.repeat();
     themeNotifier.addListener(_onThemeChange);
+
+    _phase = _currentPhase();
+    // ponytail: cek tiap menit, bukan Timer tepat di batas fase berikutnya —
+    // telat maksimal 59 detik, tanpa hitung jadwal ulang. Ganti kalau perlu presisi detik.
+    _phaseTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _refreshPhase(),
+    );
+    // Ganti kota → fetch jadwal → GameService.setTimings → _save → stateVersion++.
+    GameService.stateVersion.addListener(_refreshPhase);
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    _phaseTimer?.cancel();
+    GameService.stateVersion.removeListener(_refreshPhase);
+    WidgetsBinding.instance.removeObserver(this);
     themeNotifier.removeListener(_onThemeChange);
     _fireflyController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshPhase();
+  }
+
+  SkyPhase _currentPhase() =>
+      skyPhaseAt(GameService.current.timings, GameService.nowHHmm());
+
+  void _refreshPhase() {
+    final next = _currentPhase();
+    if (next != _phase && mounted) setState(() => _phase = next);
   }
 
   void _onThemeChange() {
@@ -643,9 +676,8 @@ class _AmbientBackgroundState extends State<AmbientBackground>
 
   @override
   Widget build(BuildContext context) {
-    // Light mode: calm, clean canvas. The firefly + glow-blob motif is a
-    // dark-only night-sky effect; on a light surface it reads as smudges.
-    // Depth now comes from elevated cards, so the background stays quiet.
+    // Light mode: calm, clean canvas. The firefly + sky motif is a
+    // dark-only night effect; on a light surface it reads as smudges.
     if (isLightTheme) {
       return Stack(
         children: [
@@ -654,21 +686,25 @@ class _AmbientBackgroundState extends State<AmbientBackground>
         ],
       );
     }
+    final sky = _SkyLayer(
+      key: ValueKey<SkyPhase>(_phase),
+      palette: skyPaletteFor(_phase),
+      canvas: AppColors.background,
+    );
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Stack(
       children: [
         Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.topLeft,
-                radius: 1.5,
-                colors: [
-                  AppColors.surfaceContainer.withValues(alpha: 0.5),
-                  AppColors.background,
-                  AppColors.background,
-                ],
-              ),
-            ),
+          // Kunang-kunang repaint tiap frame; langit jangan ikut.
+          child: RepaintBoundary(
+            child: reduceMotion
+                ? sky
+                : AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 1200),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeOut,
+                    child: sky,
+                  ),
           ),
         ),
         AnimatedBuilder(
@@ -685,6 +721,73 @@ class _AmbientBackgroundState extends State<AmbientBackground>
       ],
     );
   }
+}
+
+/// Langit satu fase: gradient vertikal 0–50% tinggi layar lalu kanvas,
+/// cahaya matahari opsional, bintang Isya. Statis.
+class _SkyLayer extends StatelessWidget {
+  final SkyPalette palette;
+  final Color canvas;
+  const _SkyLayer({super.key, required this.palette, required this.canvas});
+
+  @override
+  Widget build(BuildContext context) {
+    final glow = palette.glow;
+    return SizedBox.expand(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [palette.top, palette.mid, palette.horizon, canvas],
+            stops: const [0.0, 0.2, 0.33, 0.5],
+          ),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (glow != null)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: palette.glowCenter,
+                    radius: 0.45,
+                    colors: [glow, glow.withValues(alpha: 0)],
+                  ),
+                ),
+              ),
+            if (palette.stars) const CustomPaint(painter: _StarPainter()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 12 bintang statis di 0–40% tinggi layar. Seed tetap → posisi sama tiap
+/// paint; tidak dianimasikan.
+class _StarPainter extends CustomPainter {
+  const _StarPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rng = math.Random(7);
+    final paint = Paint();
+    for (var i = 0; i < 12; i++) {
+      final offset = Offset(
+        rng.nextDouble() * size.width,
+        rng.nextDouble() * size.height * 0.4,
+      );
+      paint.color = AppColors.onSurface.withValues(
+        alpha: 0.35 + rng.nextDouble() * 0.35,
+      );
+      canvas.drawCircle(offset, rng.nextDouble() < 0.25 ? 1.2 : 0.8, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _StarPainter oldDelegate) => false;
 }
 
 class _Firefly {
