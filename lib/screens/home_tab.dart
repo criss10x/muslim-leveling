@@ -710,6 +710,9 @@ class _HomeTabState extends State<HomeTab> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: Container(
+                      // Tanpa ini Container menciut ke lebar isian dan jalur
+                      // kosongnya hilang.
+                      width: double.infinity,
                       height: 10,
                       decoration: BoxDecoration(
                         color: AppColors.surfaceContainerHigh,
@@ -1305,10 +1308,8 @@ class _HomeTabState extends State<HomeTab> {
       onTap: onTap,
       child: Container(
         color: Colors.transparent, // seluruh kolom menangkap sentuhan
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.xs,
-          horizontal: 2,
-        ),
+        // Tanpa padding samping: "Rekomendasi" butuh 79 dari 82dp di layar 360.
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Column(
           children: [
             Stack(
