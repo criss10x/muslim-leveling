@@ -32,6 +32,9 @@ All notable user-facing changes. Newest first.
 
 ### Fixed
 - Label XP Dzuhur di hari Jumat menulis +25, padahal yang diberikan +20.
+- Tema terang: teks Arab di Hadis dan Renungan, serta beberapa judul, tidak lagi
+  putih di atas putih. Latar layar Renungan tidak lagi hitam.
+- Keterangan progres di bawah Renungan tidak terpotong lagi di layar sempit.
 - Daftar Hadis sekarang punya judul dan tombol kembali.
 - Kartu "Sholat berikutnya" di Jadwal tidak terpotong lagi di layar sempit.
 - Hari Penting saat offline memakai tahun Hijriah yang benar, bukan selalu 1447.

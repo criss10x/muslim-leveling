@@ -473,6 +473,7 @@ class AppTheme {
   /// Default Material memakai secondaryContainer (emas) untuk pilihan aktif.
   /// Di app ini emas hanya untuk hadiah, jadi pilihan memakai emerald.
   static ChipThemeData _chipTheme() => ChipThemeData(
+        backgroundColor: AppColors.surfaceContainerLow,
         secondarySelectedColor: AppColors.primary,
         secondaryLabelStyle: TextStyle(color: AppColors.onPrimary),
         checkmarkColor: AppColors.onPrimary,
@@ -581,5 +582,7 @@ class AppTheme {
     labelLarge: AppText.labelCaps(),
     labelMedium: AppText.labelCaps(),
     labelSmall: AppText.labelCaps(),
-  );
+    // copyWith(textTheme:) membuang warna bawaan Material; tanpa ini teks yang
+    // tidak menyebut warna jadi putih, juga di tema terang.
+  ).apply(bodyColor: AppColors.onSurface, displayColor: AppColors.onSurface);
 }

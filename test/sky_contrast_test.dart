@@ -112,10 +112,11 @@ void main() {
   }
 
   for (final preset in AppThemePreset.values) {
-    test('pilihan aktif, chip surat, modul terkunci terbaca — '
-        '${preset.storageValue}', () {
+    testWidgets('pilihan aktif, chip surat, modul terkunci terbaca — '
+        '${preset.storageValue}', (tester) async {
       activeThemePreset = preset;
       final theme = preset.isLight ? AppTheme.light() : AppTheme.dark();
+      expect(theme.textTheme.bodyMedium!.color, AppColors.onSurface);
       final chip = theme.chipTheme;
       // Emas hanya untuk hadiah: pilihan aktif tidak boleh jatuh ke default
       // Material (secondaryContainer = emas).
