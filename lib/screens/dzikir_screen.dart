@@ -219,18 +219,23 @@ class _DzikirScreenState extends State<DzikirScreen>
             tooltip: AppL10n.of(context).dlBack,
           ),
           const SizedBox(width: AppSpacing.xs),
-          Text(AppL10n.of(context).homeQuickDzikir, style: AppText.headlineMd()),
-          const Spacer(),
-          // Total hari ini — pill compact.
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: Text(
-              _l10n.dzToday('$total'),
-              style: AppText.labelCapsSm().copyWith(color: AppColors.onSurfaceVariant),
+          // Total di bawah judul, pola header Doa dan Asmaul Husna. Sebagai pill
+          // sejajar judul, barisnya jebol di 360dp.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(AppL10n.of(context).homeQuickDzikir,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.headlineMd()),
+                Text(
+                  _l10n.dzToday('$total'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.labelCapsSm().copyWith(color: AppColors.onSurfaceVariant),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: AppSpacing.xs),

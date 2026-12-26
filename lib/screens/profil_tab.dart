@@ -2116,6 +2116,9 @@ Widget _stats() {
                     : AppColors.onSurfaceVariant;
 
                 return Expanded(
+                  child: Padding(
+                  // Jarak antarkolom: tanpa ini "best 21" lima kolom menyatu.
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -2174,7 +2177,7 @@ Widget _stats() {
                           ? AppL10n.of(context).profilStreakFreeze
                           : (best > 0
                               ? '${AppL10n.of(context).profilStreakBest(best)}'
-                                    '${freezeOk ? ' · ❄' : ''}'
+                                    '${freezeOk ? ' ❄' : ''}'
                               : ''),
                       maxLines: 1,
                       style: AppText.bodySm().copyWith(
@@ -2194,6 +2197,7 @@ Widget _stats() {
                       ),
                     ),
                   ],
+                  ),
                   ),
                 );
               }).toList(),
