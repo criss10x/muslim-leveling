@@ -105,12 +105,14 @@ class _SkylinePainter extends CustomPainter {
     );
     block(98, 12);
     block(54, 25);
-    block(28, 36);
-    _dome(path, cx, ground - 36 * s, 54 * s, 34 * s);
+    block(27, 34);
+    _dome(path, cx, ground - 34 * s, 52 * s, 28 * s);
     _dome(path, cx - 40 * s, ground - 25 * s, 24 * s, 14 * s);
     _dome(path, cx + 40 * s, ground - 25 * s, 24 * s, 14 * s);
-    _minaret(path, cx - 98 * s, 7 * s, 106 * s);
-    _minaret(path, cx + 98 * s, 7 * s, 106 * s);
+    // Jangan ditinggikan: tanpa tombol "Catat", tepat di atasnya ada teks
+    // hitung mundur panggung.
+    _minaret(path, cx - 98 * s, 6 * s, 86 * s);
+    _minaret(path, cx + 98 * s, 6 * s, 86 * s);
     return path;
   }
 
