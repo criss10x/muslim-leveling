@@ -1007,7 +1007,10 @@ class _SearchHeader extends SliverPersistentHeaderDelegate {
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.background,
+          // Diam di tempat: langit tembus. Menempel: menutup daftar di bawahnya.
+          color: AppColors.background.withValues(
+            alpha: (shrinkOffset / 16).clamp(0.0, 1.0),
+          ),
           border: Border(
             bottom: menempel
                 ? BorderSide(color: AppColors.outlineVariant)

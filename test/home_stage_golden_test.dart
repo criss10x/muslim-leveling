@@ -85,6 +85,11 @@ void main() {
     expect(find.text('Catat Subuh · +30 XP'), findsOneWidget);
   });
 
+  testWidgets('dhuha, tidak ada yang perlu dicatat', (t) async {
+    await shot(t, 'home_stage_dhuha', now: '08:00', logged: ['subuh']);
+    expect(find.byKey(const Key('home-stage-action')), findsNothing);
+  });
+
   testWidgets('tema terang', (t) async {
     await shot(
       t,

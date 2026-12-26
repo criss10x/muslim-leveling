@@ -340,28 +340,23 @@ class AppShadow {
 }
 
 /// Langit waktu sholat — HANYA tema gelap. Lihat The Langit Waktu Rule di
-/// DESIGN.md: langit = informasi waktu, bukan hiasan, bukan hadiah.
-/// Gradient vertikal top → mid → horizon lalu memudar ke
-/// `AppColors.background` di 50% tinggi layar.
+/// DESIGN.md: langit = informasi waktu, bukan hadiah.
 class SkyPalette {
-  final Color top;
-  final Color mid;
-  final Color horizon;
+  /// Lima warna dari puncak langit ke ufuk, di posisi [AppSky.stops].
+  final List<Color> colors;
 
   /// Cahaya matahari; `null` = fase tanpa cahaya.
   final Color? glow;
   final Alignment glowCenter;
 
-  /// Bintang statis (Isya saja).
-  final bool stars;
+  /// Jumlah bintang statis; 0 = siang.
+  final int stars;
 
-  const SkyPalette({
-    required this.top,
-    required this.mid,
-    required this.horizon,
+  const SkyPalette(
+    this.colors, {
     this.glow,
     this.glowCenter = Alignment.topCenter,
-    this.stars = false,
+    this.stars = 0,
   });
 }
 
@@ -370,47 +365,71 @@ class AppSky {
   /// Dikunci oleh test/sky_contrast_test.dart — jangan ubah tanpa tes itu.
   static const heroSkyAlpha = 0.80;
 
-  static const subuh = SkyPalette(
-    top: Color(0xFF080C26),
-    mid: Color(0xFF13214A),
-    horizon: Color(0xFF1C4659),
-  );
+  /// Posisi lima warna langit, lalu kanvas, dari tinggi layar.
+  static const stops = [0.0, 0.12, 0.22, 0.31, 0.40, 0.53];
+
+  /// Bulan sabit dan lampu jendela masjid. Krem dan redup, bukan Emas Pahala.
+  static const moon = Color(0xFFF3E9CF);
+  static const lamp = Color(0x73E8B66A);
+
+  static const subuh = SkyPalette([
+    Color(0xFF070A22),
+    Color(0xFF0E1840),
+    Color(0xFF1B2C5C),
+    Color(0xFF2C4A66),
+    Color(0xFF4A4A55),
+  ], stars: 22);
   // Matahari rendah di timur.
   static const dhuha = SkyPalette(
-    top: Color(0xFF0B2742),
-    mid: Color(0xFF0F3956),
-    horizon: Color(0xFF06141F),
-    glow: Color(0xFF4A3826),
+    [
+      Color(0xFF0A2440),
+      Color(0xFF0E3350),
+      Color(0xFF133F55),
+      Color(0xFF243F48),
+      Color(0xFF33361F),
+    ],
+    glow: Color(0xFF4A4532),
     glowCenter: Alignment(-0.76, -0.32),
   );
   // Matahari di atas.
   static const dzuhur = SkyPalette(
-    top: Color(0xFF0E3550),
-    mid: Color(0xFF0A2438),
-    horizon: Color(0xFF04101A),
+    [
+      Color(0xFF0E3450),
+      Color(0xFF103A56),
+      Color(0xFF12404F),
+      Color(0xFF103444),
+      Color(0xFF0B2530),
+    ],
     glow: Color(0xFF1C5269),
     glowCenter: Alignment(0, -1.2),
   );
   // Matahari rendah di barat. Oker redup — JANGAN digeser ke Emas Pahala.
   static const ashar = SkyPalette(
-    top: Color(0xFF1B222D),
-    mid: Color(0xFF2A2519),
-    horizon: Color(0xFF110E08),
-    glow: Color(0xFF4D3417),
+    [
+      Color(0xFF18212E),
+      Color(0xFF23272E),
+      Color(0xFF30291D),
+      Color(0xFF3C2C16),
+      Color(0xFF442C13),
+    ],
+    glow: Color(0xFF5A3A18),
     glowCenter: Alignment(0.76, -0.36),
   );
   // Bara gelap di ufuk — JANGAN digeser ke warna error.
-  static const maghrib = SkyPalette(
-    top: Color(0xFF170F30),
-    mid: Color(0xFF3A1730),
-    horizon: Color(0xFF672A22),
-  );
-  static const isya = SkyPalette(
-    top: Color(0xFF060A1A),
-    mid: Color(0xFF03060F),
-    horizon: Color(0xFF03060F),
-    stars: true,
-  );
+  static const maghrib = SkyPalette([
+    Color(0xFF140E30),
+    Color(0xFF2A1440),
+    Color(0xFF4A1A3C),
+    Color(0xFF6A2830),
+    Color(0xFF74371F),
+  ], stars: 26);
+  static const isya = SkyPalette([
+    Color(0xFF050918),
+    Color(0xFF080E24),
+    Color(0xFF0B1430),
+    Color(0xFF0D1A36),
+    Color(0xFF0E2036),
+  ], stars: 75);
 }
 
 class AppText {

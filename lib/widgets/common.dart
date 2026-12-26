@@ -781,8 +781,8 @@ class _AmbientBackgroundState extends State<AmbientBackground>
   }
 }
 
-/// Langit satu fase: gradient vertikal 0–50% tinggi layar lalu kanvas,
-/// cahaya matahari opsional, bintang Isya. Statis.
+/// Langit satu fase: gradient vertikal di setengah atas layar lalu kanvas,
+/// cahaya matahari opsional, bintang opsional. Statis.
 class _SkyLayer extends StatelessWidget {
   final SkyPalette palette;
   final Color canvas;
@@ -797,8 +797,8 @@ class _SkyLayer extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [palette.top, palette.mid, palette.horizon, canvas],
-            stops: const [0.0, 0.2, 0.33, 0.5],
+            colors: [...palette.colors, canvas],
+            stops: AppSky.stops,
           ),
         ),
         child: Stack(
@@ -814,7 +814,8 @@ class _SkyLayer extends StatelessWidget {
                   ),
                 ),
               ),
-            if (palette.stars) const CustomPaint(painter: _StarPainter()),
+            if (palette.stars > 0)
+              CustomPaint(painter: _StarPainter(palette.stars)),
           ],
         ),
       ),
@@ -822,30 +823,34 @@ class _SkyLayer extends StatelessWidget {
   }
 }
 
-/// 12 bintang statis di 0–40% tinggi layar. Seed tetap → posisi sama tiap
-/// paint; tidak dianimasikan.
+/// Bintang statis di 0–36% tinggi layar, makin redup ke arah ufuk. Seed tetap
+/// → posisi sama tiap paint; tidak dianimasikan.
 class _StarPainter extends CustomPainter {
-  const _StarPainter();
+  final int count;
+  const _StarPainter(this.count);
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final rng = math.Random(7);
     final paint = Paint();
-    for (var i = 0; i < 12; i++) {
-      final offset = Offset(
-        rng.nextDouble() * size.width,
-        rng.nextDouble() * size.height * 0.4,
-      );
+    for (var i = 0; i < count; i++) {
+      final x = rng.nextDouble();
+      final y = rng.nextDouble();
       paint.color = AppColors.onSurface.withValues(
-        alpha: 0.35 + rng.nextDouble() * 0.35,
+        alpha: (0.3 + rng.nextDouble() * 0.45) * (1 - y * 0.7),
       );
-      canvas.drawCircle(offset, rng.nextDouble() < 0.25 ? 1.2 : 0.8, paint);
+      canvas.drawCircle(
+        Offset(x * size.width, y * size.height * 0.36),
+        rng.nextDouble() < 0.2 ? 1.2 : 0.7,
+        paint,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _StarPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _StarPainter oldDelegate) =>
+      oldDelegate.count != count;
 }
 
 class _Firefly {

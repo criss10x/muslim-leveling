@@ -152,8 +152,8 @@ apa yang sudah dikerjakan, emas yang menandai nikmat yang didapat, sian yang men
 yang sedang berjalan. Seperti panel instrumen yang menyala dalam gelap, tidak ada elemen
 dekoratif: yang tampak di layar selalu berarti sesuatu. Di setengah atas layar, langit berganti mengikuti waktu sholat —
 indigo fajar, biru pagi, oker ashar, bara maghrib, malam berbintang — sehingga latar pun
-memberi tahu waktu. Kunang-kunang jade dan sian yang naik perlahan di latar adalah
-satu-satunya kehidupan yang tidak membawa informasi — dan itu memang sengaja, itu suasana malamnya.
+memberi tahu waktu. Kunang-kunang jade dan sian di latar dan siluet masjid di Beranda adalah
+dua hal yang tidak membawa informasi — dan itu memang sengaja, itu suasananya.
 
 Kepadatan sedang dan tenang. Kartu-kartu membesar seperlunya lalu berhenti; angka jadi bintang
 utamanya, dibesarkan dengan huruf Sora yang tegas dan diwarnai emerald. Label kecil berhuruf
@@ -222,7 +222,9 @@ Dua belas nada netral dan tiga sinyal; seluruh sistem hidup dari disiplin "tidak
 
 **The Alpha Sebelum Kontras Rule.** Kontras diperiksa pada warna setelah alpha dicampur ke latar belakangnya, bukan pada warna token mentah. `emerald` dengan alpha 0,4 di atas hitam adalah warna yang berbeda.
 
-**The Langit Waktu Rule.** Langit di latar adalah informasi waktu, bukan hiasan dan bukan hadiah. Enam fase (Subuh, Dhuha, Dzuhur, Ashar, Maghrib, Isya) mengikuti jadwal sholat kota aktif dan berganti dengan crossfade. Langit hanya mengisi setengah atas layar; setengah bawah tetap kanvas. Ashar memakai oker redup dan tidak boleh menyerupai Emas Pahala. Maghrib memakai bara gelap dan tidak boleh menyerupai warna error. Hanya tema gelap yang punya langit. Token: `AppSky` di `app_theme.dart`.
+**The Langit Waktu Rule.** Langit di latar adalah informasi waktu, bukan hadiah. Enam fase (Subuh, Dhuha, Dzuhur, Ashar, Maghrib, Isya) mengikuti jadwal sholat kota aktif dan berganti dengan crossfade. Langit hanya mengisi setengah atas layar; setengah bawah tetap kanvas. Ashar memakai oker redup dan tidak boleh menyerupai Emas Pahala. Maghrib memakai bara gelap dan tidak boleh menyerupai warna error. Bintang hanya ada saat langit gelap (Subuh, Maghrib, Isya). Hanya tema gelap yang punya langit. Token: `AppSky` di `app_theme.dart`.
+
+**The Satu Siluet Rule.** Siluet masjid dan bulan sabit hanya ada di Beranda; di tab lain keduanya terpotong kartu. Siluet memakai warna kanvas dan berdiri tepat di kaki `HomeStage`, jadi tanahnya menyatu dengan layar di bawahnya. Lampu jendela menyala saat Subuh, Maghrib, dan Isya. Bulan ikut bergulir bersama panggung supaya tidak pernah lewat di belakang teks. Kode: `lib/widgets/home_sky.dart`.
 
 ## Typography
 

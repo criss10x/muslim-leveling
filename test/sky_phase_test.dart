@@ -53,9 +53,13 @@ void main() {
     expect(skyPhaseAt(makassar, '17:50'), SkyPhase.maghrib);
   });
 
-  test('tiap fase punya palet sendiri; hanya isya berbintang', () {
+  test('tiap fase punya palet sendiri; siang tanpa bintang', () {
+    const siang = {SkyPhase.dhuha, SkyPhase.dzuhur, SkyPhase.ashar};
     for (final p in SkyPhase.values) {
-      expect(skyPaletteFor(p).stars, p == SkyPhase.isya, reason: p.name);
+      final palette = skyPaletteFor(p);
+      expect(palette.stars == 0, siang.contains(p), reason: p.name);
+      // Warna terakhir gradient = kanvas.
+      expect(palette.colors.length, AppSky.stops.length - 1, reason: p.name);
     }
     expect(skyPaletteFor(SkyPhase.dhuha), same(AppSky.dhuha));
     expect(skyPaletteFor(SkyPhase.maghrib), same(AppSky.maghrib));

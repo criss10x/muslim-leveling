@@ -10,6 +10,9 @@ All notable user-facing changes. Newest first.
   Dzuhur, oker redup saat Ashar, bara di ufuk saat Maghrib, dan malam
   berbintang dari Isya sampai Subuh. Berganti pelan saat masuk waktu baru, dan
   langsung kalau "kurangi animasi" aktif di HP.
+- Beranda (tema gelap) punya siluet masjid di kaki langit, dengan jendela
+  menyala saat Subuh, Maghrib, dan Isya, serta bulan sabit saat Maghrib dan
+  Isya. Langit di semua tab lebih berlapis dan berbintang di malam hari.
 - Home dibuka dengan sholat yang sedang berjalan: nama sholat, hitung mundur
   yang bergerak tiap menit, satu tombol "Catat", dan lima titik sholat hari ini.
   Kalau sholat sekarang sudah dicatat, tombolnya menawarkan sholat terlewat yang
@@ -32,6 +35,7 @@ All notable user-facing changes. Newest first.
 
 ### Fixed
 - Label XP Dzuhur di hari Jumat menulis +25, padahal yang diberikan +20.
+- Tab Al-Quran: kolom cari tidak lagi memotong langit dengan pita hitam.
 - Tema terang: teks Arab di Hadis dan Renungan, serta beberapa judul, tidak lagi
   putih di atas putih. Latar layar Renungan tidak lagi hitam.
 - Keterangan progres di bawah Renungan tidak terpotong lagi di layar sempit.

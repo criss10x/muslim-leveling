@@ -6,9 +6,11 @@ import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/home_sky.dart';
 import '../../widgets/home_stage.dart';
 import '../../widgets/tier_avatar.dart';
 import '../../services/game_service.dart';
+import '../../services/sky_phase.dart';
 import '../../services/widget_link.dart';
 import '../../services/prayer_service.dart';
 import '../../services/notification_service.dart';
@@ -101,6 +103,19 @@ class _HomeTabState extends State<HomeTab> {
   final GlobalKey _questSectionKey = GlobalKey();
   final ScrollController _scrollCtl = ScrollController();
 
+  /// Tinggi panggung berubah (tombol hilang setelah sholat dicatat); garis
+  /// tanah siluet masjid mengikutinya supaya selalu di belakang titik sholat.
+  final GlobalKey _stageKey = GlobalKey();
+  final ValueNotifier<double?> _stageHeight = ValueNotifier(null);
+
+  void _measureStage() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final box = _stageKey.currentContext?.findRenderObject();
+        if (mounted && box is RenderBox && box.hasSize) {
+          _stageHeight.value = box.size.height;
+        }
+      });
+
   @override
   void initState() {
     super.initState();
@@ -158,6 +173,7 @@ class _HomeTabState extends State<HomeTab> {
     PrayerService.locationVersion.removeListener(_onLocationChanged);
     WidgetLink.requestCount.removeListener(_onWidgetRequest);
     _scrollCtl.dispose();
+    _stageHeight.dispose();
     super.dispose();
   }
 
@@ -516,11 +532,12 @@ class _HomeTabState extends State<HomeTab> {
   @override
   Widget build(BuildContext context) {
     final info = GameService.getLevelInfo(_state.xp);
+    _measureStage();
     return Container(
       color: Colors.transparent,
       child: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
+        child: _withSkyline(RefreshIndicator(
           color: AppColors.primary,
           onRefresh: () => _load(showLoading: true),
           child: ListView(
@@ -529,11 +546,20 @@ class _HomeTabState extends State<HomeTab> {
             padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: 100),
             children: [
               _section(
-                HomeStage(
-                  state: _state,
-                  nickname: _nickname,
-                  onPrayerTap: _onPrayerDot,
-                  onOpenChest: _claimChest,
+                NotificationListener<SizeChangedLayoutNotification>(
+                  onNotification: (_) {
+                    _measureStage();
+                    return true;
+                  },
+                  child: SizeChangedLayoutNotifier(
+                    child: HomeStage(
+                      key: _stageKey,
+                      state: _state,
+                      nickname: _nickname,
+                      onPrayerTap: _onPrayerDot,
+                      onOpenChest: _claimChest,
+                    ),
+                  ),
                 ),
               ),
               if (_error.isNotEmpty) ...[
@@ -569,8 +595,38 @@ class _HomeTabState extends State<HomeTab> {
               _section(_sideQuest(context)),
             ],
           ),
-        ),
+        )),
       ),
+    );
+  }
+
+  /// Siluet diam di belakang daftar; isi Home bergulir di atasnya.
+  Widget _withSkyline(Widget child) {
+    // shortcut: fase dibaca saat Home dibangun ulang, jadi lampu jendela bisa
+    // telat menyala kalau layar dibiarkan terbuka melewati Maghrib.
+    final phase = skyPhaseAt(_state.timings, GameService.nowHHmm());
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Anak pertama selalu ada, juga di tema terang: kalau urutannya
+        // berubah, ganti tema mengulang posisi gulir daftar.
+        RepaintBoundary(
+          child: ValueListenableBuilder(
+            valueListenable: _stageHeight,
+            builder: (_, height, _) => height == null || isLightTheme
+                ? const SizedBox.expand()
+                : MosqueSkyline(
+                    ground: AppSpacing.lg + height + 14,
+                    lit: const {
+                      SkyPhase.subuh,
+                      SkyPhase.maghrib,
+                      SkyPhase.isya,
+                    }.contains(phase),
+                  ),
+          ),
+        ),
+        child,
+      ],
     );
   }
 

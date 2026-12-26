@@ -89,7 +89,7 @@ void main() {
     expect(_sky(SkyPhase.maghrib), findsOneWidget);
   });
 
-  testWidgets('isya berbintang, maghrib tidak', (tester) async {
+  testWidgets('isya berbintang, dhuha tidak', (tester) async {
     GameService.setTestNow('20:00');
     await pumpBg(tester);
     expect(
@@ -97,12 +97,12 @@ void main() {
       findsOneWidget,
     );
 
-    GameService.setTestNow('18:00');
+    GameService.setTestNow('07:00');
     GameService.stateVersion.value++;
     await tester.pump(const Duration(milliseconds: 1300));
     expect(
       find.descendant(
-        of: _sky(SkyPhase.maghrib),
+        of: _sky(SkyPhase.dhuha),
         matching: find.byType(CustomPaint),
       ),
       findsNothing,

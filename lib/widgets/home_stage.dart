@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/game_service.dart';
 import '../services/home_focus.dart';
+import '../services/sky_phase.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
+import 'home_sky.dart';
 
 /// Nama sholat wajib untuk UI, dari ARB. Dzuhur tampil sebagai Jumat di hari
 /// Jumat.
@@ -84,6 +86,10 @@ class _HomeStageState extends State<HomeStage> with WidgetsBindingObserver {
       haid: haid,
       chestAvailable: GameService.isDailyChestAvailable,
     );
+    final phase = skyPhaseAt(timings, GameService.nowHHmm());
+    final moon =
+        !isLightTheme &&
+        (phase == SkyPhase.maghrib || phase == SkyPhase.isya);
     final next = GameService.nextPrayerInfo(timings, l10n);
     // Judulnya sudah sholat berikutnya → sebut jamnya, bukan namanya lagi.
     final lead = !focus.allDone && focus.title == focus.next
@@ -98,32 +104,43 @@ class _HomeStageState extends State<HomeStage> with WidgetsBindingObserver {
         const SizedBox(height: AppSpacing.md),
         Row(
           children: [
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    focus.allDone
-                        ? l10n.homeStageAllDone
-                        : wajibLabel(focus.title, l10n),
-                    maxLines: 1,
-                    style: AppText.displayHero(
-                      40,
-                    ).copyWith(color: AppColors.onSurface),
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          focus.allDone
+                              ? l10n.homeStageAllDone
+                              : wajibLabel(focus.title, l10n),
+                          maxLines: 1,
+                          style: AppText.displayHero(
+                            40,
+                          ).copyWith(color: AppColors.onSurface),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  if (focus.titleDone && !focus.allDone) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Icon(
+                      AppIcons.checkCircle,
+                      color: AppColors.primary,
+                      size: 28,
+                      semanticLabel: l10n.homeDotDone,
+                    ),
+                  ],
+                ],
               ),
             ),
-            if (focus.titleDone && !focus.allDone) ...[
+            if (moon) ...[
               const SizedBox(width: AppSpacing.sm),
-              Icon(
-                AppIcons.checkCircle,
-                color: AppColors.primary,
-                size: 28,
-                semanticLabel: l10n.homeDotDone,
-              ),
+              const CrescentMoon(),
+              const SizedBox(width: AppSpacing.lg),
             ],
           ],
         ),

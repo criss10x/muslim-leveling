@@ -174,9 +174,26 @@ void main() {
     expect(btn.width, greaterThanOrEqualTo(48.0));
     expect(btn.height, greaterThanOrEqualTo(48.0));
 
+    // Diam: langit tembus di belakang field. Menempel: menutup daftar.
+    double latar() {
+      final box = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.byType(TextField),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return (box.decoration! as BoxDecoration).color!.a;
+    }
+
+    expect(latar(), 0);
+
     // Header pinned: setelah menggulir, field menempel di atas viewport.
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
     await tester.pumpAndSettle();
+
+    expect(latar(), 1);
 
     // Setelah helper "mis. ..." dibuang, field mengisi penuh kotaknya: 52dp
     // (dulu 72dp karena helper ikut dirender, padahal slot header tetap 84dp →

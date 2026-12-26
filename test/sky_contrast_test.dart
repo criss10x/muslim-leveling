@@ -53,9 +53,7 @@ void main() {
       for (final phase in SkyPhase.values) {
         final sky = skyPaletteFor(phase);
         final stops = {
-          'top': sky.top,
-          'mid': sky.mid,
-          'horizon': sky.horizon,
+          for (final (i, c) in sky.colors.indexed) 'warna$i': c,
           if (sky.glow != null) 'glow': sky.glow!,
         };
         stops.forEach((stopName, stop) {
