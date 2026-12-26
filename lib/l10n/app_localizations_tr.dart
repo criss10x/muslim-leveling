@@ -2004,6 +2004,37 @@ class AppL10nTr extends AppL10n {
   String get sqSourceHadis => 'Hadis Öğrenme';
 
   @override
+  String get chestBadgeFull => 'BUGÜNÜN FARZLARI TAMAM';
+
+  @override
+  String get chestBadgeMini => 'HENÜZ TAMAM DEĞİL';
+
+  @override
+  String get chestTitleFull => 'Elhamdülillah, Tamam!';
+
+  @override
+  String chestTitleMini(int done) {
+    return 'Elhamdülillah, $done Farz';
+  }
+
+  @override
+  String get chestDescFull => 'Bugünün beş farz namazı vaktinde tamamlandı.';
+
+  @override
+  String get chestDescMini => 'Henüz 5/5 değil. Umarım yarın tamam olur.';
+
+  @override
+  String get chestButton => 'SANDIK AÇ';
+
+  @override
+  String get chestBarrier => 'günlük sandık açıldı';
+
+  @override
+  String chestSemantics(String title, String desc, String reward) {
+    return '$title. $desc. İçinde $reward.';
+  }
+
+  @override
   String get naikTitle => 'SEVİYE ATLADINIZ!';
 
   @override

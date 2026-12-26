@@ -1,15 +1,19 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/tier_avatar.dart';
 import '../../services/game_service.dart';
+import '../../services/widget_link.dart';
 import '../../services/prayer_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/achievement_service.dart';
 import '../../widgets/xp_toast.dart';
+import '../../widgets/chest_announcer.dart';
 import 'naik_level_screen.dart';
 import 'quest_claim_screen.dart';
 import 'dzikir_screen.dart';
@@ -104,6 +108,16 @@ class _HomeTabState extends State<HomeTab> {
   String _claimingQuestId = '';
   String _error = '';
 
+  /// Kunci daftar quest: dipakai untuk menggulir ke sana saat app dibuka dari
+  /// tap widget (deep link `...://quests`).
+  final GlobalKey _questSectionKey = GlobalKey();
+
+  /// Jangkar cadangan: section prayer-quests selalu lebih dekat ke atas, jadi
+  /// ia sudah ter-render saat section daftar quest belum. Dipakai kalau
+  /// daftar quest belum terpasang.
+  final GlobalKey _questAnchorKey = GlobalKey();
+  final ScrollController _scrollCtl = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -114,12 +128,53 @@ class _HomeTabState extends State<HomeTab> {
     // Kota diganti dari tab jadwal/profil → refetch timing kota baru
     // (sekalian reschedule notif adzan di _fetchTimingsSilently).
     PrayerService.locationVersion.addListener(_onLocationChanged);
+    // Widget home screen: tap = minta gulir ke daftar quest. Bukan claim.
+    WidgetLink.requestCount.addListener(_onWidgetRequest);
+    // Sinyal mungkin sudah tiba sebelum layar ini hidup (app dibuka dari
+    // widget). Nilai kounter tidak hilang, jadi cukup periksa sekali di sini.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onWidgetRequest());
+  }
+
+  /// Gulir ke daftar quest kalau widget memintanya, lalu habiskan sinyalnya.
+  ///
+  /// Dua fase, karena satu fase tidak cukup: `ListView` membuang anak yang
+  /// belum pernah terlihat, jadi key section quest belum punya context persis
+  /// saat diminta. Fase 1 melompat ke dasar supaya seluruh daftar dibangun;
+  /// fase 2 melompat tepat ke section quest. Keduanya `jumpTo`, bukan animasi:
+  /// tap widget adalah navigasi ("buka di quest"), bukan pertunjukan gulir.
+  void _onWidgetRequest() {
+    if (WidgetLink.pending == 0) return;
+    unawaited(_scrollToQuests());
+  }
+
+  Future<void> _scrollToQuests() async {
+    if (!mounted || !_scrollCtl.hasClients) return;
+    WidgetLink.consume();
+
+    // Selalu lompat ke dasar dulu: section quest ada di bawah dan ListView
+    // belum membangunnya, jadi context-nya null kalau tidak dipaksa.
+    _scrollCtl.jumpTo(_scrollCtl.position.maxScrollExtent);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+
+    final ctx = _questSectionKey.currentContext;
+    final ro = ctx?.findRenderObject();
+    if (ro == null) return; // sudah di dasar; daftar quest terlihat
+    final viewport = RenderAbstractViewport.maybeOf(ro);
+    if (viewport == null) return;
+    final target = viewport
+        .getOffsetToReveal(ro, 0.1)
+        .offset
+        .clamp(0.0, _scrollCtl.position.maxScrollExtent);
+    _scrollCtl.jumpTo(target);
   }
 
   @override
   void dispose() {
     GameService.stateVersion.removeListener(_onStateChanged);
     PrayerService.locationVersion.removeListener(_onLocationChanged);
+    WidgetLink.requestCount.removeListener(_onWidgetRequest);
+    _scrollCtl.dispose();
     super.dispose();
   }
 
@@ -459,6 +514,7 @@ class _HomeTabState extends State<HomeTab> {
           color: AppColors.primary,
           onRefresh: () => _load(showLoading: true),
           child: ListView(
+            controller: _scrollCtl,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: 100),
             children: [
@@ -470,11 +526,12 @@ class _HomeTabState extends State<HomeTab> {
               const SizedBox(height: AppSpacing.lg),
               _section(4, _quickActions()),
               const SizedBox(height: AppSpacing.lg),
-              _section(5, _prayerQuests()),
+              KeyedSubtree(key: _questAnchorKey, child: _section(5, _prayerQuests())),
               const SizedBox(height: AppSpacing.lg),
               _section(6, _dailyChest()),
               const SizedBox(height: AppSpacing.lg),
-              if (_state.quests.isNotEmpty) _section(7, _questList()),
+              if (_state.quests.isNotEmpty)
+                KeyedSubtree(key: _questSectionKey, child: _section(7, _questList())),
               if (_state.quests.isNotEmpty)
                 const SizedBox(height: AppSpacing.lg),
               _section(8, _BonusQuest(state: _state, onToggle: (id) => _togglePrayer(id, 'sunnah'))),
@@ -1831,7 +1888,29 @@ class _HomeTabState extends State<HomeTab> {
     final reveal = await GameService.claimDailyChest();
     if (!mounted || reveal == null) return;
     setState(() {});
-    _showChestReveal(reveal);
+    // Selebrasi ala side quest announcer (GlassPanel + confetti). Level-up
+    // dari claim chest tetap lewat NaikLevelScreen setelah popup ditutup.
+    final full = GameService.isDailyChestFull;
+    if (mounted && reveal.levelsGained > 0) {
+      await showChestAnnouncer(
+        context,
+        reveal,
+        full: full,
+      );
+      // Laju sama seperti alur claim sholat: level screen setelahnya.
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => NaikLevelScreen(
+              levelsGained: reveal.levelsGained,
+              source: AppL10n.of(context).homeChestTitle,
+            ),
+          ),
+        );
+      }
+    } else if (mounted) {
+      await showChestAnnouncer(context, reveal, full: full);
+    }
   }
 
   /// 15: banner "Shield aktif kemarin" sekali per hari (SharedPreferences).
@@ -1856,168 +1935,6 @@ class _HomeTabState extends State<HomeTab> {
         duration: const Duration(seconds: 5),
         behavior: SnackBarBehavior.floating,
       ),
-    );
-  }
-
-  void _showChestReveal(ChestRevealState reveal) {
-    final accent = reveal.isCosmetic
-        ? AppColors.secondaryFixed
-        : reveal.isShield
-            ? AppColors.tertiary
-            : AppColors.primary;
-    // Ditangkap sebelum showDialog: builder-nya jalan setelah gap.
-    final l10n = AppL10n.of(context);
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  // Opaque tertiary tint over surface — a translucent top stop
-                  // shows the scrim through the card (washed-out in light theme).
-                  Color.alphaBlend(
-                    accent.withValues(alpha: 0.2),
-                    AppColors.surface,
-                  ),
-                  AppColors.surface,
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.xxl),
-              border: Border.all(color: accent, width: 2),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Emoji reward
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: accent.withValues(alpha: 0.15),
-                  ),
-                  child: Center(
-                    child: Text(
-                      reveal.rewardEmoji,
-                      style: const TextStyle(fontSize: 44),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  reveal.isCosmetic
-                      ? l10n.homeRevealCosmetic
-                      : reveal.isShield
-                          ? l10n.homeRevealShield
-                          : l10n.homeRevealReward,
-                  style: AppText.labelCaps().copyWith(
-                    color: accent,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  reveal.rewardName,
-                  style: AppText.displayHero(
-                    20,
-                  ).copyWith(color: AppColors.onSurface),
-                  textAlign: TextAlign.center,
-                ),
-                if (reveal.isShield) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.homeRevealShieldBody(reveal.shieldCount),
-                    style: AppText.bodyMd().copyWith(
-                      color: AppColors.onSurfaceVariant,
-                      fontSize: 12,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  // 15: freeze = pengampunan — metafora spiritual, bukan game mechanic.
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.freezeForgiveBody,
-                    style: AppText.bodyMd().copyWith(
-                      color: accent,
-                      fontSize: 12,
-                      fontStyle: FontStyle.italic,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                if (!reveal.isCosmetic && !reveal.isShield) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  // XP reward
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                    ),
-                    child: Text(
-                      '+${reveal.xpReward} XP',
-                      style: AppText.labelCaps().copyWith(
-                        color: accent,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-                if (reveal.isDuplicate) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.homeRevealDuplicate,
-                    style: AppText.bodyMd().copyWith(
-                      color: AppColors.onSurfaceVariant,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-                if (reveal.levelsGained > 0) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.homeRevealLevelUp(
-                      reveal.levelsGained > 1 ? ' x${reveal.levelsGained}' : '',
-                    ),
-                    style: AppText.labelCaps().copyWith(
-                      color: AppColors.tertiary,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.tertiary,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                    ),
-                    child: Text(l10n.homeRevealBtn),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 

@@ -3652,6 +3652,60 @@ abstract class AppL10n {
   /// **'Belajar Hadis'**
   String get sqSourceHadis;
 
+  /// No description provided for @chestBadgeFull.
+  ///
+  /// In id, this message translates to:
+  /// **'WAJIB HARI INI TUNTAS'**
+  String get chestBadgeFull;
+
+  /// No description provided for @chestBadgeMini.
+  ///
+  /// In id, this message translates to:
+  /// **'BELUM LENGKAP'**
+  String get chestBadgeMini;
+
+  /// No description provided for @chestTitleFull.
+  ///
+  /// In id, this message translates to:
+  /// **'Alhamdulillah, Lengkap!'**
+  String get chestTitleFull;
+
+  /// No description provided for @chestTitleMini.
+  ///
+  /// In id, this message translates to:
+  /// **'Alhamdulillah, {done} Wajib'**
+  String chestTitleMini(int done);
+
+  /// No description provided for @chestDescFull.
+  ///
+  /// In id, this message translates to:
+  /// **'Lima sholat wajib hari ini tuntas di waktunya.'**
+  String get chestDescFull;
+
+  /// No description provided for @chestDescMini.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum lengkap 5/5. Semoga besok tersambung.'**
+  String get chestDescMini;
+
+  /// No description provided for @chestButton.
+  ///
+  /// In id, this message translates to:
+  /// **'BUKA CHEST'**
+  String get chestButton;
+
+  /// No description provided for @chestBarrier.
+  ///
+  /// In id, this message translates to:
+  /// **'chest harian terbuka'**
+  String get chestBarrier;
+
+  /// No description provided for @chestSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'{title}. {desc}. {reward} di dalamnya.'**
+  String chestSemantics(String title, String desc, String reward);
+
   /// No description provided for @naikTitle.
   ///
   /// In id, this message translates to:
