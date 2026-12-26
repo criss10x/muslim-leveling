@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/common.dart';
 import '../../services/game_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_icons.dart';
@@ -209,56 +210,29 @@ class _DzikirScreenState extends State<DzikirScreen>
   }
 
   Widget _header(int total, int current) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, 0),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(AppIcons.arrowBack),
-            tooltip: AppL10n.of(context).dlBack,
+    return ScreenHeader(
+      title: _l10n.homeQuickDzikir,
+      meta: _l10n.dzToday('$total'),
+      actions: [
+        IconButton(
+          onPressed: () async {
+            await GameService.setZikirVibrate(!GameService.zikirVibrate);
+            setState(() {});
+          },
+          tooltip: GameService.zikirVibrate
+              ? _l10n.dzVibrateOff
+              : _l10n.dzVibrateOn,
+          icon: Icon(
+            GameService.zikirVibrate ? AppIcons.vibration : AppIcons.smartphone,
+            color: GameService.zikirVibrate ? AppColors.primary : AppColors.onSurfaceVariant,
           ),
-          const SizedBox(width: AppSpacing.xs),
-          // Total di bawah judul, pola header Doa dan Asmaul Husna. Sebagai pill
-          // sejajar judul, barisnya jebol di 360dp.
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AppL10n.of(context).homeQuickDzikir,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.headlineMd()),
-                Text(
-                  _l10n.dzToday('$total'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.labelCapsSm().copyWith(color: AppColors.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          IconButton(
-            onPressed: () async {
-              await GameService.setZikirVibrate(!GameService.zikirVibrate);
-              setState(() {});
-            },
-            tooltip: GameService.zikirVibrate
-                ? _l10n.dzVibrateOff
-                : _l10n.dzVibrateOn,
-            icon: Icon(
-              GameService.zikirVibrate ? AppIcons.vibration : AppIcons.smartphone,
-              color: GameService.zikirVibrate ? AppColors.primary : AppColors.onSurfaceVariant,
-            ),
-          ),
-          IconButton(
-            onPressed: current == 0 ? null : _reset,
-            tooltip: _l10n.dzResetThis,
-            icon: const Icon(AppIcons.restartAlt),
-          ),
-        ],
-      ),
+        ),
+        IconButton(
+          onPressed: current == 0 ? null : _reset,
+          tooltip: _l10n.dzResetThis,
+          icon: const Icon(AppIcons.restartAlt),
+        ),
+      ],
     );
   }
 

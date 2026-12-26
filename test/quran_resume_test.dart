@@ -4,6 +4,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:muslim_leveling/screens/quran_reader.dart';
 import 'package:muslim_leveling/services/quran_data.dart';
 import 'package:muslim_leveling/services/quran_progress.dart';
+import 'package:muslim_leveling/theme/app_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'helpers/app_wrap.dart';
 
@@ -93,9 +94,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       // tester.pageBack() mencari tooltip 'Back' hardcoded — dengan locale id
-      // tooltip-nya 'Kembali', jadi tesnya selalu merah. Tap widget-nya
+      // tooltip-nya 'Kembali', jadi tesnya selalu merah. Tap ikonnya
       // langsung, bebas bahasa.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byIcon(AppIcons.arrowBack));
       await tester.pumpAndSettle();
 
       final p = await SharedPreferences.getInstance();

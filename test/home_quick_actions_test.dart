@@ -81,7 +81,6 @@ void main() {
     // Dipindah ke tombol / halaman baru → tidak boleh jadi section penuh.
     expect(find.text('DAILY ZIKIR'), findsNothing);
     expect(find.text('BUKA TASBIH DIGITAL'), findsNothing);
-    expect(find.text('DAILY HIGHLIGHT'), findsNothing);
   });
 
   // ponytail: seed lewat SharedPreferences (bukan setStateForTest) supaya

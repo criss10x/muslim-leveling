@@ -752,10 +752,8 @@ class _SurahRow extends StatelessWidget {
   }
 }
 
-/// Chip tempat turun surat. Madaniyah memakai pasangan warna sekunder (emas)
-/// supaya asal turunnya bisa dipindai tanpa membaca teks. Pasangan
-/// container/on-container dipakai, bukan goldInk, karena di preset Dark
-/// goldInk di atas secondaryContainer praktis tidak terbaca.
+/// Chip tempat turun surat. Dibedakan lewat bentuk (isian vs garis tepi),
+/// bukan warna: emas milik hadiah dan sian milik waktu.
 class _RevelationChip extends StatelessWidget {
   final String label;
   const _RevelationChip({required this.label});
@@ -770,17 +768,18 @@ class _RevelationChip extends StatelessWidget {
         vertical: 2,
       ),
       decoration: BoxDecoration(
-        color: isMakkiyah
-            ? AppColors.tertiaryContainer
-            : AppColors.secondaryContainer,
+        color: isMakkiyah ? AppColors.surfaceContainerHigh : null,
         borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(
+          color: isMakkiyah
+              ? AppColors.surfaceContainerHigh
+              : AppColors.outlineVariant,
+        ),
       ),
       child: Text(
         label,
         style: AppText.labelCapsSm().copyWith(
-          color: isMakkiyah
-              ? AppColors.onTertiaryContainer
-              : AppColors.onSecondaryContainer,
+          color: AppColors.onSurfaceVariant,
         ),
       ),
     );

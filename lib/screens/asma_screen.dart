@@ -49,7 +49,7 @@ class _AsmaScreenState extends State<AsmaScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _appBar(context, l10n.asmaTitle, l10n.asmaSubtitle),
+            ScreenHeader(title: l10n.asmaTitle, meta: l10n.asmaSubtitle),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
@@ -139,35 +139,6 @@ class _AsmaScreenState extends State<AsmaScreen> {
                     .copyWith(color: AppColors.onSurfaceVariant)),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _appBar(BuildContext context, String title, String meta) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(Icons.arrow_back, color: AppColors.onBackground),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: AppText.titleLg().copyWith(
-                        color: AppColors.onBackground, fontSize: 18),
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(meta,
-                    style: AppText.labelCapsSm()
-                        .copyWith(color: AppColors.onSurfaceVariant)),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

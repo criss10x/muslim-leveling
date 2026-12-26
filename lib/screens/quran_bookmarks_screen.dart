@@ -44,120 +44,123 @@ class _QuranBookmarksScreenState extends State<QuranBookmarksScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surfaceContainerLow,
-        title: Text(
-          AppL10n.of(context).qbTitle,
-          style: AppText.headlineMd().copyWith(color: AppColors.onSurface),
-        ),
-      ),
-      body: ListenableBuilder(
-        listenable: quranBookmarks,
-        builder: (context, _) {
-          final items = quranBookmarks.items;
-          if (_loadingSurahs) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (items.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.bookmark_border,
-                        size: 48, color: AppColors.onSurfaceVariant),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(AppL10n.of(context).qbNoBookmark,
-                        style: AppText.bodyLg()
-                            .copyWith(color: AppColors.onSurfaceVariant)),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppL10n.of(context).qbEmptyHint,
-                      textAlign: TextAlign.center,
-                      style: AppText.bodyMd().copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.all(AppSpacing.md).copyWith(bottom: 100),
-            itemCount: items.length,
-            itemBuilder: (_, i) {
-              final b = items[i];
-              final surah = _surahByNumber[b.surah];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: PressableScale(
-                  onTap: surah == null
-                      ? null
-                      : () => Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => QuranReader(
-                                surah: surah, initialAyah: b.ayah),
-                          )),
-                  child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(AppRadius.xxl),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            ScreenHeader(title: AppL10n.of(context).qbTitle),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: quranBookmarks,
+                builder: (context, _) {
+                  final items = quranBookmarks.items;
+                  if (_loadingSurahs) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (items.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Expanded(
-                              child: Text(
-                                surah == null
-                                    ? AppL10n.of(context).qbSurahName(b.surah)
-                                    : '${surah.nameLatin} : ${b.ayah}',
-                                style: AppText.labelCapsSm().copyWith(
-                                    color: AppColors.primary),
+                            Icon(Icons.bookmark_border,
+                                size: 48, color: AppColors.onSurfaceVariant),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(AppL10n.of(context).qbNoBookmark,
+                                style: AppText.bodyLg()
+                                    .copyWith(color: AppColors.onSurfaceVariant)),
+                            const SizedBox(height: 4),
+                            Text(
+                              AppL10n.of(context).qbEmptyHint,
+                              textAlign: TextAlign.center,
+                              style: AppText.bodyMd().copyWith(
+                                color: AppColors.onSurfaceVariant,
                               ),
-                            ),
-                            IconButton(
-                              onPressed: () => quranBookmarks.toggle(
-                                  b.surah, b.ayah, b.arabic, b.translation),
-                              icon: Icon(Icons.bookmark,
-                                  size: 18, color: AppColors.secondaryFixed),
-                              tooltip: AppL10n.of(context).qbDeleteBookmark,
-                              visualDensity: VisualDensity.compact,
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          b.arabic,
-                          textAlign: TextAlign.right,
-                          textDirection: TextDirection.rtl,
-                          style: GoogleFonts.amiriQuran(
-                            fontSize: quranSettings.arabicFontSize,
-                            height: 1.8,
-                            color: AppColors.onSurface,
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(AppSpacing.md).copyWith(bottom: 100),
+                    itemCount: items.length,
+                    itemBuilder: (_, i) {
+                      final b = items[i];
+                      final surah = _surahByNumber[b.surah];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: PressableScale(
+                          onTap: surah == null
+                              ? null
+                              : () => Navigator.of(context).push(MaterialPageRoute(
+                                    builder: (_) => QuranReader(
+                                        surah: surah, initialAyah: b.ayah),
+                                  )),
+                          child: Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(AppRadius.xxl),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        surah == null
+                                            ? AppL10n.of(context).qbSurahName(b.surah)
+                                            : '${surah.nameLatin} : ${b.ayah}',
+                                        style: AppText.labelCapsSm().copyWith(
+                                            color: AppColors.primary),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      onPressed: () => quranBookmarks.toggle(
+                                          b.surah, b.ayah, b.arabic, b.translation),
+                                      icon: Icon(Icons.bookmark,
+                                          size: 18, color: AppColors.secondaryFixed),
+                                      tooltip: AppL10n.of(context).qbDeleteBookmark,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  b.arabic,
+                                  textAlign: TextAlign.right,
+                                  textDirection: TextDirection.rtl,
+                                  style: GoogleFonts.amiriQuran(
+                                    fontSize: quranSettings.arabicFontSize,
+                                    height: 1.8,
+                                    color: AppColors.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  b.translation,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.bodyMd().copyWith(
+                                    fontSize: quranSettings.translationFontSize,
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          b.translation,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.bodyMd().copyWith(
-                            fontSize: quranSettings.translationFontSize,
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          );
-        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -264,36 +264,27 @@ class _AyatSituasiScreenState extends State<AyatSituasiScreen> {
     final l10n = AppL10n.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(AppIcons.arrowBack, color: AppColors.onSurface),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+      // bottom: false: tiap daftar di bawah menambah inset nav bar sendiri.
+      body: SafeArea(
+        bottom: false,
+        child: Column(
           children: [
-            Text(
-              _title(l10n),
-              style: AppText.titleLg().copyWith(color: AppColors.onSurface),
-              maxLines: 2,
+            ScreenHeader(
+              title: _title(l10n),
+              // Jejak tingkat di atas: tanpa ini, user yang sudah dua tingkat
+              // di dalam tidak tahu alasan mana yang tadi dia pilih.
+              meta: widget.umbrella != null && widget.situationId == null
+                  ? umbrellaLabel(l10n, widget.umbrella!)
+                  : null,
             ),
-            // Jejak tingkat di atas: tanpa ini, user yang sudah dua tingkat di
-            // dalam tidak tahu alasan mana yang tadi dia pilih.
-            if (widget.umbrella != null && widget.situationId == null)
-              Text(
-                umbrellaLabel(l10n, widget.umbrella!),
-                style: AppText.labelCapsSm().copyWith(color: AppColors.primary),
-                maxLines: 1,
-              ),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _body(l10n),
+            ),
           ],
         ),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _body(l10n),
     );
   }
 

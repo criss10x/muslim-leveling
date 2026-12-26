@@ -4,6 +4,7 @@ import '../../theme/app_theme.dart';
 import '../../services/hijri_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_icons.dart';
+import '../widgets/common.dart';
 
 /// Hari Penting Islam — replace HijriCalendarScreen (month-grid lama).
 /// Layout: list kronologis 10 momen penting + badge status.
@@ -38,27 +39,24 @@ class _HariPentingScreenState extends State<HariPentingScreen> {
     final l10n = AppL10n.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(AppIcons.arrowBack, color: AppColors.onSurface),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          l10n.hjHariPentingTitle,
-          style: AppText.headlineMd().copyWith(color: AppColors.onSurface),
+      body: SafeArea(
+        child: Column(
+          children: [
+            ScreenHeader(title: l10n.hjHariPentingTitle),
+            Expanded(
+              child: _loading
+                  ? _buildLoading()
+                  : _dates == null || _dates!.isEmpty
+                  ? _buildEmpty(l10n)
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      color: AppColors.primary,
+                      child: _buildList(),
+                    ),
+            ),
+          ],
         ),
       ),
-      body: _loading
-          ? _buildLoading()
-          : _dates == null || _dates!.isEmpty
-              ? _buildEmpty(l10n)
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  color: AppColors.primary,
-                  child: _buildList(),
-                ),
     );
   }
 

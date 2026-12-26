@@ -47,6 +47,18 @@ const hijriImportantDates = <(int, int)>[
 String hijriLabel(AppL10n l10n, HijriDay d) =>
     hijriDateLabel(l10n, d.hDay, d.hMonth, d.hYear);
 
+/// Tahun Hijriah dari kalender tabular, tanpa jaringan.
+/// shortcut: bisa meleset sehari di sekitar 1 Muharram, ganti kalau tanggal
+/// persis dibutuhkan saat offline.
+int hijriYearOf(DateTime d) {
+  final jdn =
+      DateTime.utc(d.year, d.month, d.day)
+          .difference(DateTime.utc(1970))
+          .inDays +
+      2440588;
+  return (30 * (jdn - 1948440) + 10646) ~/ 10631;
+}
+
 final hijriService = HijriService();
 
 class HijriService {
@@ -124,7 +136,7 @@ class HijriService {
     final now = DateTime.now();
     final days = await month(now.year, now.month);
     if (days == null || days.isEmpty) {
-      return _fallbackImportantDates(1447);
+      return _fallbackImportantDates(hijriYearOf(now));
     }
     final todayEntry = days.firstWhere(
       (d) => d.gDate.day == now.day,

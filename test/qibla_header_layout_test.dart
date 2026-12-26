@@ -77,19 +77,12 @@ void main() {
           reason: 'kotak dial lonjong -> isi dial terpangkas');
 
       // --- judul: harus tampil penuh, bukan terpotong ---
-      Text? title;
-      for (final t in tester.widgetList<Text>(find.byType(Text))) {
-        if ((t.style?.fontSize ?? 0) == 24) {
-          title = t;
-          break;
-        }
-      }
-      expect(title, isNotNull, reason: 'judul 24px tidak ditemukan');
-      final f = find.text(title!.data!);
+      final f = find.text('Arah Kiblat');
+      expect(f, findsOneWidget, reason: 'judul header tidak ditemukan');
       final boxW = tester.getRect(f).width;
       final para = f.evaluate().first.renderObject! as RenderParagraph;
       final need = (TextPainter(
-        text: TextSpan(text: title.data, style: para.text.style),
+        text: TextSpan(text: 'Arah Kiblat', style: para.text.style),
         textDirection: TextDirection.ltr,
       )..layout())
           .width;

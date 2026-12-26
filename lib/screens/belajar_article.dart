@@ -68,7 +68,13 @@ class _BelajarArticleScreenState extends State<BelajarArticleScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _appBar(context, module),
+            ScreenHeader(
+              title:
+                  '${module.icon}  ${LearningContent.titleFor(module.id, lang: Localizations.localeOf(context).languageCode)}',
+              meta:
+                  '${AppL10n.of(context).blMinutesRead(module.estimatedMinutes)}'
+                  ' • +${module.xpReward} XP',
+            ),
             // Reading progress bar
             LinearProgressIndicator(
               value: _scrollProgress,
@@ -97,38 +103,6 @@ class _BelajarArticleScreenState extends State<BelajarArticleScreen> {
         ),
       ),
       bottomNavigationBar: _bottomCta(context),
-    );
-  }
-
-  Widget _appBar(BuildContext context, LearningModule module) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(AppIcons.arrowBack, color: AppColors.onBackground),
-            tooltip: AppL10n.of(context).dlBack,
-            onPressed: () => Navigator.pop(context),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${module.icon}  ${LearningContent.titleFor(module.id, lang: Localizations.localeOf(context).languageCode)}',
-                    style: AppText.titleLg().copyWith(
-                        fontSize: 16, color: AppColors.primary),
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(
-                    '${AppL10n.of(context).blMinutesRead(module.estimatedMinutes)}'
-                    ' • +${module.xpReward} XP',
-                    style: AppText.labelCapsSm().copyWith(
-                        color: AppColors.onSurfaceVariant)),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 

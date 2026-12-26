@@ -37,6 +37,16 @@ void main() {
     expect(hijriImportantDates, contains((1, 1)));
   });
 
+  test('tahun Hijriah tanpa jaringan berganti di 1 Muharram', () {
+    // 1 Muharram jatuh sekitar 7 Jul 2024, 26 Jun 2025, 16 Jun 2026, 6 Jun 2027.
+    expect(hijriYearOf(DateTime(2024, 7, 5)), 1445);
+    expect(hijriYearOf(DateTime(2024, 7, 9)), 1446);
+    expect(hijriYearOf(DateTime(2026, 6, 14)), 1447);
+    expect(hijriYearOf(DateTime(2026, 6, 19)), 1448);
+    expect(hijriYearOf(DateTime(2026, 12, 26)), 1448);
+    expect(hijriYearOf(DateTime(2027, 6, 9)), 1449);
+  });
+
   test('kutipan ulama: paritas id/en & urutan token cocok', () {
     final id = lookupAppL10n(const Locale('id'));
     final en = lookupAppL10n(const Locale('en'));

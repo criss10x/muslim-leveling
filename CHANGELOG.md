@@ -24,9 +24,19 @@ All notable user-facing changes. Newest first.
   digabung ke panggung sholat.
 - Hitung mundur di Jadwal berwarna sian (waktu), bukan emas (hadiah).
 - Teks kecil di seluruh app minimal 11sp; sebelumnya ada yang 8sp.
+- Semua layar yang dibuka dari Home, Quran, Belajar, dan Profil memakai header
+  yang sama: tombol kembali, judul, dan aksi di posisi yang tetap.
+- Emas hanya untuk hadiah: pilihan di Dzikir dan pemutar Quran kini emerald,
+  dan label Makkiyah/Madaniyah kini netral.
+- Modul Belajar yang terkunci lebih mudah dibaca di semua tema.
 
 ### Fixed
 - Label XP Dzuhur di hari Jumat menulis +25, padahal yang diberikan +20.
+- Daftar Hadis sekarang punya judul dan tombol kembali.
+- Kartu "Sholat berikutnya" di Jadwal tidak terpotong lagi di layar sempit.
+- Hari Penting saat offline memakai tahun Hijriah yang benar, bukan selalu 1447.
+- Profil: ikon Google di tombol masuk, jalur bar XP terlihat, dan garis Statistik
+  tidak dobel.
 - Kegagalan memuat Home menampilkan pesan dan tombol "Coba lagi", bukan teks
   `DEBUG`.
 

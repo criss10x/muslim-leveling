@@ -110,4 +110,35 @@ void main() {
       expect(failures, isEmpty, reason: failures.join('\n'));
     });
   }
+
+  for (final preset in AppThemePreset.values) {
+    test('pilihan aktif, chip surat, modul terkunci terbaca — '
+        '${preset.storageValue}', () {
+      activeThemePreset = preset;
+      final theme = preset.isLight ? AppTheme.light() : AppTheme.dark();
+      final chip = theme.chipTheme;
+      // Emas hanya untuk hadiah: pilihan aktif tidak boleh jatuh ke default
+      // Material (secondaryContainer = emas).
+      expect(chip.secondarySelectedColor, AppColors.primary);
+      for (final (name, ink, bg) in [
+        (
+          'pilihan aktif',
+          chip.secondaryLabelStyle!.color!,
+          chip.secondarySelectedColor!,
+        ),
+        (
+          'chip Makkiyah',
+          AppColors.onSurfaceVariant,
+          AppColors.surfaceContainerHigh,
+        ),
+        (
+          'chip Madaniyah dan modul terkunci',
+          AppColors.onSurfaceVariant,
+          AppColors.surfaceContainerLow,
+        ),
+      ]) {
+        expect(_contrast(ink, bg), greaterThanOrEqualTo(4.5), reason: name);
+      }
+    });
+  }
 }

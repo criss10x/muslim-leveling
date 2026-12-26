@@ -2266,9 +2266,6 @@ class AppL10nId extends AppL10n {
       '💡 Kalibrasi kompas: putar perangkat membentuk angka 8 beberapa kali untuk akurasi terbaik.';
 
   @override
-  String get qiblaCompassLabel => 'KOMPAS KIBLAT';
-
-  @override
   String get qiblaTitle => 'Arah Kiblat';
 
   @override
@@ -3507,9 +3504,6 @@ class AppL10nId extends AppL10n {
 
   @override
   String get contentNoteIndonesian => 'Teks dalam Bahasa Indonesia';
-
-  @override
-  String get dhCapsDailyHighlight => 'DAILY HIGHLIGHT';
 
   @override
   String get naikChipQuizScore => 'Skor Quiz';

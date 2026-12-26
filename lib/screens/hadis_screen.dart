@@ -223,6 +223,7 @@ class _HadisScreenState extends State<HadisScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ScreenHeader(title: _l10n.homeQuickHadis),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
@@ -612,81 +613,56 @@ class _HadisDetailScreenState extends State<HadisDetailScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: _l10n.dlBack,
-                    icon: Icon(
-                      AppIcons.arrowBack,
-                      color: AppColors.onBackground,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  Expanded(
-                    child: Text(
-                      _l10n.hdDetailTitle('${item.id}'),
-                      style: AppText.titleLg().copyWith(
-                        fontSize: 16,
-                        color: AppColors.primary,
+            ScreenHeader(
+              title: _l10n.hdDetailTitle('${item.id}'),
+              actions: [
+                // Digambar dari store, bukan dari snapshot build: tanpa ini
+                // ikon tidak berubah setelah ditekan (layar ini tidak
+                // membangun ulang saat bookmark berubah).
+                ListenableBuilder(
+                  listenable: hadisBookmarks,
+                  builder: (context, _) {
+                    final saved = hadisBookmarks.isBookmarked(item.id);
+                    return IconButton(
+                      onPressed: () => hadisBookmarks.toggle(_snapshot(item)),
+                      icon: Icon(
+                        saved ? Icons.bookmark : Icons.bookmark_border,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (item.grade.isNotEmpty) _gradeChip(item.grade, sahih),
-                  // Digambar dari store, bukan dari snapshot build: tanpa ini
-                  // ikon tidak berubah setelah ditekan (layar ini tidak
-                  // membangun ulang saat bookmark berubah).
-                  ListenableBuilder(
-                    listenable: hadisBookmarks,
-                    builder: (context, _) {
-                      final saved = hadisBookmarks.isBookmarked(item.id);
-                      return IconButton(
-                        onPressed: () => hadisBookmarks.toggle(_snapshot(item)),
-                        icon: Icon(
-                          saved ? Icons.bookmark : Icons.bookmark_border,
-                        ),
-                        color: saved
-                            ? AppColors.secondaryFixed
-                            : AppColors.onSurfaceVariant.withValues(
-                                alpha: 0.6,
-                              ),
-                        tooltip: saved ? _l10n.hbDelete : _l10n.hbTooltip,
-                      );
-                    },
-                  ),
-                  // Tombol share: ikon 48dp (ambang sentuh Android), sejajar
-                  // dengan pintu share di tab lain.
-                  Semantics(
-                    button: true,
-                    label: _l10n.hsTooltip,
-                    child: Tooltip(
-                      message: _l10n.hsTooltip,
-                      child: InkWell(
-                        onTap: () =>
-                            showHadisShareSheet(context, item: item),
-                        customBorder: const CircleBorder(),
-                        child: SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: Center(
-                            child: Icon(
-                              Icons.share_outlined,
-                              size: 20,
-                              color: AppColors.primary,
+                      color: saved
+                          ? AppColors.secondaryFixed
+                          : AppColors.onSurfaceVariant.withValues(
+                              alpha: 0.6,
                             ),
+                      tooltip: saved ? _l10n.hbDelete : _l10n.hbTooltip,
+                    );
+                  },
+                ),
+                // Tombol share: ikon 48dp (ambang sentuh Android), sejajar
+                // dengan pintu share di tab lain.
+                Semantics(
+                  button: true,
+                  label: _l10n.hsTooltip,
+                  child: Tooltip(
+                    message: _l10n.hsTooltip,
+                    child: InkWell(
+                      onTap: () =>
+                          showHadisShareSheet(context, item: item),
+                      customBorder: const CircleBorder(),
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Center(
+                          child: Icon(
+                            Icons.share_outlined,
+                            size: 20,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
             Expanded(
               child: ListView(
@@ -694,6 +670,14 @@ class _HadisDetailScreenState extends State<HadisDetailScreen> {
                   AppSpacing.md,
                 ).copyWith(bottom: 100),
                 children: [
+                  if (item.grade.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: _gradeChip(item.grade, sahih),
+                      ),
+                    ),
                   if (item.takhrij.isNotEmpty)
                     Text(
                       item.takhrij,

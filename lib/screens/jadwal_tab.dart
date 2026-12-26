@@ -420,61 +420,61 @@ class _JadwalTabState extends State<JadwalTab> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.jdNextPrayer,
-                            style: AppText.labelCaps().copyWith(
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            next.name,
-                            style: AppText.headlineLg().copyWith(
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.tertiary.withValues(
-                            alpha: 0.12,
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                          border: Border.all(
-                            color: AppColors.tertiary.withValues(
-                              alpha: 0.35,
-                            ),
+                  Text(
+                    l10n.jdNextPrayer,
+                    style: AppText.labelCaps().copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  // Wrap, bukan Row: hitung mundur panjang ("10j 15m lagi")
+                  // turun baris di layar sempit, bukan jebol.
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        Text(
+                          next.name,
+                          style: AppText.headlineLg().copyWith(
+                            color: AppColors.onSurface,
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              AppIcons.timer,
-                              size: 14,
-                              color: AppColors.tertiary,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.tertiary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            border: Border.all(
+                              color: AppColors.tertiary.withValues(alpha: 0.35),
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              next.countdown,
-                              style: AppText.labelCaps().copyWith(
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                AppIcons.timer,
+                                size: 14,
                                 color: AppColors.tertiary,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Text(
+                                next.countdown,
+                                style: AppText.labelCaps().copyWith(
+                                  color: AppColors.tertiary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Row(

@@ -4,7 +4,6 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../services/achievement_service.dart';
 import '../../widgets/achievement_medal.dart';
-import '../theme/app_icons.dart';
 
 /// Galeri medali — dipisah dari tab Profil.
 ///
@@ -61,72 +60,54 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     final l10n = AppL10n.of(context);
     final pct = total == 0 ? 0.0 : unlocked / total;
 
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Column(
+      children: [
+        ScreenHeader(title: l10n.achScreenTitle),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PressableScale(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerHigh,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.outlineVariant.withValues(alpha: 0.3),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '$unlocked',
+                    style: AppText.displayHero(
+                      20,
+                    ).copyWith(color: AppColors.secondaryFixed),
+                  ),
+                  Text(
+                    l10n.achScreenProgress(total),
+                    style: AppText.bodyMd().copyWith(
+                      color: AppColors.onSurfaceVariant,
+                      fontSize: 12,
                     ),
                   ),
-                  child: Icon(
-                    AppIcons.arrowBack,
-                    color: AppColors.onSurface,
-                    size: 20,
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: LinearProgressIndicator(
+                  value: pct,
+                  minHeight: 6,
+                  backgroundColor: AppColors.surfaceContainerHigh,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColors.secondaryFixed,
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(l10n.achScreenTitle, style: AppText.displayHero(24)),
-              ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '$unlocked',
-                style: AppText.displayHero(
-                  20,
-                ).copyWith(color: AppColors.secondaryFixed),
-              ),
-              Text(
-                l10n.achScreenProgress(total),
-                style: AppText.bodyMd().copyWith(
-                  color: AppColors.onSurfaceVariant,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            child: LinearProgressIndicator(
-              value: pct,
-              minHeight: 6,
-              backgroundColor: AppColors.surfaceContainerHigh,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                AppColors.secondaryFixed,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

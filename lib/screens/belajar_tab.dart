@@ -236,90 +236,89 @@ class _BelajarTabState extends State<BelajarTab> {
 
   Widget _moduleCard(BuildContext context, LearningModule mod, bool unlocked,
       bool completed, bool xpClaimed, int quizScore, bool isFrontier) {
-    return Opacity(
-      opacity: unlocked ? 1.0 : 0.4,
-      child: PressableScale(
-        onTap: unlocked
-            ? () {
-                Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => BelajarArticleScreen(moduleId: mod.id),
-                )).then((_) => _load()); // refresh on return
-              }
-            : null,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: isFrontier
-                ? AppColors.tertiary.withValues(alpha: 0.06)
-                : AppColors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppRadius.xxl),
-            border: isFrontier
-                ? Border.all(color: AppColors.tertiary.withValues(alpha: 0.5))
-                : null,
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 40,
-                child: Center(
-                  child: unlocked
-                      ? Text(mod.icon, style: const TextStyle(fontSize: 26))
-                      : Icon(AppIcons.lock, color: AppColors.onSurfaceVariant, size: 20),
-                ),
+    // Terkunci = tinta samar + gembok, bukan opacity: di 0.4 kontras judulnya
+    // tinggal 2,6 dan tidak terbaca.
+    final xpInk = xpClaimed || !unlocked
+        ? AppColors.onSurfaceVariant
+        : AppColors.secondaryFixed;
+    return PressableScale(
+      onTap: unlocked
+          ? () {
+              Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => BelajarArticleScreen(moduleId: mod.id),
+              )).then((_) => _load()); // refresh on return
+            }
+          : null,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: isFrontier
+              ? AppColors.tertiary.withValues(alpha: 0.06)
+              : AppColors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(AppRadius.xxl),
+          border: isFrontier
+              ? Border.all(color: AppColors.tertiary.withValues(alpha: 0.5))
+              : null,
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 40,
+              child: Center(
+                child: unlocked
+                    ? Text(mod.icon, style: const TextStyle(fontSize: 26))
+                    : Icon(AppIcons.lock, color: AppColors.onSurfaceVariant, size: 20),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        LearningContent.titleFor(mod.id,
-                            lang: Localizations.localeOf(context).languageCode),
-                        style: AppText.bodyLg().copyWith(
-                            color: completed
-                                ? AppColors.onSurfaceVariant
-                                : AppColors.onBackground)),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Icon(AppIcons.schedule, size: 12, color: AppColors.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text(AppL10n.of(context).btMinutes(mod.estimatedMinutes),
-                            style: AppText.labelCapsSm().copyWith(
-                                color: AppColors.onSurfaceVariant)),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                      LearningContent.titleFor(mod.id,
+                          lang: Localizations.localeOf(context).languageCode),
+                      style: AppText.bodyLg().copyWith(
+                          color: completed || !unlocked
+                              ? AppColors.onSurfaceVariant
+                              : AppColors.onBackground)),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Icon(AppIcons.schedule, size: 12, color: AppColors.onSurfaceVariant),
+                      const SizedBox(width: 4),
+                      Text(AppL10n.of(context).btMinutes(mod.estimatedMinutes),
+                          style: AppText.labelCapsSm().copyWith(
+                              color: AppColors.onSurfaceVariant)),
+                      const SizedBox(width: AppSpacing.sm),
+                      Icon(AppIcons.stars, size: 12, color: xpInk),
+                      const SizedBox(width: 4),
+                      Text(xpClaimed ? '✓ +${mod.xpReward} XP' : '+${mod.xpReward} XP',
+                          style: AppText.labelCapsSm().copyWith(color: xpInk)),
+                      if (completed) ...[
                         const SizedBox(width: AppSpacing.sm),
-                        Icon(AppIcons.stars, size: 12, color: AppColors.secondaryFixed),
-                        const SizedBox(width: 4),
-                        Text(xpClaimed ? '✓ +${mod.xpReward} XP' : '+${mod.xpReward} XP',
+                        Text(AppL10n.of(context).btQuizScore(quizScore),
                             style: AppText.labelCapsSm().copyWith(
-                                color: xpClaimed
-                                    ? AppColors.onSurfaceVariant
-                                    : AppColors.secondaryFixed)),
-                        if (completed) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(AppL10n.of(context).btQuizScore(quizScore),
-                              style: AppText.labelCapsSm().copyWith(
-                                  color: AppColors.primary)),
-                        ],
+                                color: AppColors.primary)),
                       ],
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
-              Icon(
-                completed
-                    ? AppIcons.checkCircle
-                    : (unlocked ? AppIcons.arrowForwardIos : AppIcons.lockClock),
-                color: completed
-                    ? AppColors.primary
-                    : (isFrontier
-                        ? AppColors.tertiary
-                        : (unlocked ? AppColors.onSurfaceVariant : AppColors.outline)),
-                size: 18,
-              ),
-            ],
-          ),
+            ),
+            Icon(
+              completed
+                  ? AppIcons.checkCircle
+                  : (unlocked ? AppIcons.arrowForwardIos : AppIcons.lockClock),
+              color: completed
+                  ? AppColors.primary
+                  : (isFrontier
+                      ? AppColors.tertiary
+                      : (unlocked ? AppColors.onSurfaceVariant : AppColors.outline)),
+              size: 18,
+            ),
+          ],
         ),
       ),
     );

@@ -159,7 +159,7 @@ class _DoaScreenState extends State<DoaScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _DoaHeader(
+            ScreenHeader(
               title: l10n.homeQuickDoa,
               meta: total == null ? null : l10n.doaCount('$total'),
             ),
@@ -395,54 +395,6 @@ class _DoaScreenState extends State<DoaScreen> {
   }
 }
 
-/// Header layar Doa, satu implementasi untuk ketiga level.
-///
-/// Dulu level 2 dan 3 masing-masing menulis baris header sendiri (judul +
-/// meta + tombol kembali) dan salinannya sudah menyimpang: level 1 malah
-/// tidak punya sama sekali. Satu widget = satu perilaku tombol kembali.
-class _DoaHeader extends StatelessWidget {
-  final String title;
-  final String? meta;
-
-  /// Tombol tambahan di kanan (mis. bagikan di level detail).
-  final Widget? trailing;
-
-  const _DoaHeader({required this.title, this.meta, this.trailing});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(AppIcons.arrowBack, color: AppColors.onBackground),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: AppText.titleLg().copyWith(
-                        color: AppColors.onBackground, fontSize: 18),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
-                if (meta != null)
-                  Text(meta!,
-                      style: AppText.labelCapsSm()
-                          .copyWith(color: AppColors.onSurfaceVariant)),
-              ],
-            ),
-          ),
-          if (trailing != null) trailing!,
-        ],
-      ),
-    );
-  }
-}
-
 /// Doa — level 2: daftar doa dalam satu grup.
 ///
 /// Perubahan layout vs versi lama: (1) preview Arab 2 baris, bukan ellipsis
@@ -463,7 +415,7 @@ class DoaListScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _DoaHeader(title: grup, meta: l10n.doaCount('${items.length}')),
+            ScreenHeader(title: grup, meta: l10n.doaCount('${items.length}')),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Align(
@@ -566,13 +518,15 @@ class DoaDetailScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _DoaHeader(
+            ScreenHeader(
               title: doa.nama,
-              trailing: IconButton(
-                icon: Icon(AppIcons.share,
-                    size: 20, color: AppColors.onSurfaceVariant),
-                onPressed: () => _share(context),
-              ),
+              actions: [
+                IconButton(
+                  icon: Icon(AppIcons.share,
+                      size: 20, color: AppColors.onSurfaceVariant),
+                  onPressed: () => _share(context),
+                ),
+              ],
             ),
             Expanded(
               child: ListView(

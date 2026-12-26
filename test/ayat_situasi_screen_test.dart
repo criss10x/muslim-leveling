@@ -383,7 +383,7 @@ void main() {
         final btnT =
             texts.firstWhere((t) => (t.data ?? '') == 'Buka di Quran');
 
-        final appBarBottom = tester.getRect(find.byType(AppBar)).bottom;
+        final appBarBottom = tester.getRect(find.byType(ScreenHeader)).bottom;
         final gapAtas = tester.getRect(find.byWidget(refT)).top - appBarBottom;
         final gapBawah =
             tester.getRect(find.byWidget(btnT)).top -

@@ -72,7 +72,7 @@ void main() {
     _seedToday();
     await _pump(tester);
 
-    expect(find.text('DAILY HIGHLIGHT'), findsOneWidget);
+    expect(find.text('Renungan Hari Ini'), findsOneWidget);
     expect(find.text('QS. $_surahLatin : $_ayahNumber'), findsOneWidget);
     expect(find.text('Dengan nama Allah'), findsOneWidget);
   });
@@ -171,7 +171,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     // Tidak crash; header tetap ada.
-    expect(find.text('DAILY HIGHLIGHT'), findsOneWidget);
+    expect(find.text('Renungan Hari Ini'), findsOneWidget);
   });
 
   testWidgets('QuranTafsir untuk ayat di luar daftar tidak bikin crash', (

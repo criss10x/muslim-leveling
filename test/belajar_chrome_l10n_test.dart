@@ -8,6 +8,7 @@ import 'package:muslim_leveling/screens/belajar_article.dart';
 import 'package:muslim_leveling/screens/belajar_tab.dart';
 import 'package:muslim_leveling/services/learning_content.dart';
 import 'package:muslim_leveling/services/locale_service.dart';
+import 'package:muslim_leveling/theme/app_icons.dart';
 import 'helpers/app_wrap.dart';
 
 /// Guard: chrome tab Belajar dibaca dari ARB, bukan literal Indonesia.
@@ -66,6 +67,16 @@ void main() {
       expect(seen, contains(l10n.blContinueQuiz));
     });
   }
+
+  testWidgets('modul terkunci diredupkan lewat tinta, bukan opacity', (t) async {
+    await renderedText(t, const BelajarTab(), const Locale('id'));
+    expect(find.byIcon(AppIcons.lock), findsWidgets);
+    expect(
+      find.byWidgetPredicate((w) => w is Opacity && w.opacity < 1),
+      findsNothing,
+      reason: 'opacity menurunkan kontras judul modul di bawah 4.5',
+    );
+  });
 
   test('labelFor tidak punya case yatim (kategori baru wajib masuk switch)', () {
     // labelFor() memetakan id → getter ARB di dalam Dart, jadi kategori yang

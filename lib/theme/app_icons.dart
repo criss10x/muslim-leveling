@@ -71,7 +71,7 @@ class AppIcons {
   static const flag = IconData(0xe244, fontFamily: 'Phosphor');
   static const flare = IconData(0xe6a2, fontFamily: 'Phosphor');
   static const formatQuoteOutlined = IconData(0xe660, fontFamily: 'Phosphor');
-  static const gMobiledata = IconData(0xe144, fontFamily: 'Phosphor');
+  static const googleLogo = IconData(0xe292, fontFamily: 'Phosphor');
   static const gpsFixed = IconData(0xe1d6, fontFamily: 'Phosphor');
   static const history = IconData(0xe1a0, fontFamily: 'Phosphor');
   static const hourglassSimple = IconData(0xe2ba, fontFamily: 'Phosphor');

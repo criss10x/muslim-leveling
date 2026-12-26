@@ -98,6 +98,64 @@ class HudHeader extends StatelessWidget {
   }
 }
 
+/// Header layar yang di-push: kembali, judul, meta opsional, aksi di kanan.
+/// Satu widget = satu ukuran judul dan satu perilaku tombol kembali.
+class ScreenHeader extends StatelessWidget {
+  final String title;
+  final String? meta;
+  final List<Widget> actions;
+  const ScreenHeader({
+    super.key,
+    required this.title,
+    this.meta,
+    this.actions = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(AppIcons.arrowBack, color: AppColors.onSurface),
+            tooltip: AppL10n.of(context).dlBack,
+            onPressed: () => Navigator.maybePop(context),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.titleLg().copyWith(
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                ),
+                if (meta case final m?)
+                  Text(
+                    m,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.labelCapsSm().copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          ...actions,
+        ],
+      ),
+    );
+  }
+}
+
 /// Error + retry — dipakai Doa & Hadis (satu pola).
 class ErrorRetry extends StatelessWidget {
   final String message;

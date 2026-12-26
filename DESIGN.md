@@ -296,7 +296,8 @@ Garis tepi selalu 1px fisik, dan selalu berasal dari keluarga rambut/outline —
 
 ### Chips
 - **Gaya:** pil dengan latar kartu/lekuk, teks label mono 11–12sp warna tinta samar, rambut 1px.
-- **Keadaan terpilih:** latar emerald/emas penuh dengan tinta di atasnya; tidak ada gradien, tidak ada bayangan.
+- **Keadaan terpilih:** latar emerald penuh dengan tinta di atasnya (`chipTheme`); tidak pernah emas, tidak ada gradien, tidak ada bayangan.
+- **Chip tempat turun surat:** Makkiyah berisian, Madaniyah bergaris tepi, keduanya tinta samar. Dibedakan lewat bentuk, bukan emas atau sian.
 - **Chip penanda bahasa konten** (mis. "teks sumber berbahasa Indonesia") memakai ikon translate 14px dan muncul hanya saat bahasa aktif berbeda dari bahasa konten.
 
 ### Cards / Containers
@@ -316,6 +317,9 @@ Garis tepi selalu 1px fisik, dan selalu berasal dari keluarga rambut/outline —
 - **Teks:** label mono kapital 11sp di bawah ikon, dari ARB.
 - **Keadaan:** aktif = emerald; tidak aktif = tinta samar. Tidak ada pil pemilih geser; tab yang aktif cukup berubah warna dan ikon.
 - **Layar lebar:** tetap bar bawah; rail lebar belum ada dan tidak boleh diciptakan tanpa keputusan produk.
+
+### ScreenHeader (layar yang di-push)
+Satu baris untuk semua layar dalam: tombol kembali 48dp, judul 20sp (maksimal dua baris), meta mono kapital opsional di bawahnya, dan aksi ikon di kanan. Tidak ada kicker di atas judul dan tidak ada tombol kembali versi lain. Editor kartu bagikan dan paywall masih memakai `AppBar`; kuis memakai tombol tutup.
 
 ### HudHeader (komponen khas)
 Ini komponen yang paling mengenali sistem ini: satu baris berisi label mono kapital, satu rambut 1px yang memenuhi sisa lebar, dan opsional satu readout angka di ujung kanan. Fungsinya memisahkan bagian tanpa perlu blok atau kotak. Dipakai di seluruh aplikasi untuk memisahkan seksi.

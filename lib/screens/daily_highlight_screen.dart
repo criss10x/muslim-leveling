@@ -269,6 +269,7 @@ class _DailyHighlightScreenState extends State<DailyHighlightScreen> {
   @override
   Widget build(BuildContext context) {
     final h = _h;
+    final hijri = _hijri;
     return Scaffold(
       backgroundColor: Colors.transparent,
       // ponytail: JANGAN `bottom: false` di sini. Halaman ini di-PUSH dengan
@@ -282,7 +283,15 @@ class _DailyHighlightScreenState extends State<DailyHighlightScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(),
+            // Tanggal hijriah: bikin header terasa "hari ini", bukan template.
+            // Nama bulan dihitung saat render supaya ikut locale aktif.
+            ScreenHeader(
+              title: AppL10n.of(context).dlTitle,
+              meta: hijri == null
+                  ? null
+                  : hijriDateLabel(AppL10n.of(context), hijri.hDay,
+                      hijri.hMonth, hijri.hYear),
+            ),
             Expanded(
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
@@ -292,54 +301,6 @@ class _DailyHighlightScreenState extends State<DailyHighlightScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _header() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.base,
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(AppIcons.arrowBack, color: AppColors.onSurface),
-            tooltip: AppL10n.of(context).dlBack,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppL10n.of(context).dhCapsDailyHighlight,
-                  style: AppText.labelCaps().copyWith(color: AppColors.primary),
-                ),
-                Text(
-                  AppL10n.of(context).dlTitle,
-                  style: AppText.headlineLg().copyWith(
-                    fontSize: 22,
-                    color: AppColors.onSurface,
-                  ),
-                ),
-                // Tanggal hijriah: bikin header terasa "hari ini", bukan template.
-                // Nama bulan dihitung saat render supaya ikut locale aktif.
-                if (_hijri case final h?)
-                  Text(
-                    hijriDateLabel(
-                        AppL10n.of(context), h.hDay, h.hMonth, h.hYear),
-                    style: AppText.labelCapsSm().copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

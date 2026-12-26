@@ -2291,9 +2291,6 @@ class AppL10nTr extends AppL10n {
       '💡 Pusula kalibrasyonu: En iyi doğruluk için cihazı birkaç kez 8 çizecek şekilde döndürün.';
 
   @override
-  String get qiblaCompassLabel => 'KIBLE PUSULASI';
-
-  @override
   String get qiblaTitle => 'Kıble Yönü';
 
   @override
@@ -3538,9 +3535,6 @@ class AppL10nTr extends AppL10n {
 
   @override
   String get contentNoteIndonesian => 'Endonezce Metin';
-
-  @override
-  String get dhCapsDailyHighlight => 'GÜNÜN ÖNE ÇIKANI';
 
   @override
   String get naikChipQuizScore => 'Quiz Skoru';

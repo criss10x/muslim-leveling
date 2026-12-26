@@ -2267,9 +2267,6 @@ class AppL10nEn extends AppL10n {
       '💡 Compass calibration: rotate your device in a figure-8 motion a few times for best accuracy.';
 
   @override
-  String get qiblaCompassLabel => 'QIBLA COMPASS';
-
-  @override
   String get qiblaTitle => 'Qibla Direction';
 
   @override
@@ -3514,9 +3511,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get contentNoteIndonesian => 'Text in Indonesian';
-
-  @override
-  String get dhCapsDailyHighlight => 'DAILY HIGHLIGHT';
 
   @override
   String get naikChipQuizScore => 'Quiz Score';

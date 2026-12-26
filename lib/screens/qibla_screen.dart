@@ -379,84 +379,47 @@ class _QiblaScreenState extends State<QiblaScreen>
   }
 
   Widget _header(AppL10n l10n) {
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          PressableScale(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              width: _headerActionSize,
-              height: _headerActionSize,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainerHigh,
-                shape: BoxShape.circle,
-                border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.3)),
-              ),
-              child: Icon(AppIcons.arrowBack,
-                  color: AppColors.onSurface, size: 20),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(_l10n.qiblaCompassLabel,
-                    style: AppText.labelCapsSm()
-                        .copyWith(color: AppColors.primary)),
-                const SizedBox(height: 2),
-                Text(_l10n.qiblaTitle, style: AppText.displayHero(24)),
-                Text(
-                  l10n.qiblaCityDistance(
-                    widget.cityName, _distance.toStringAsFixed(0)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.bodySm().copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
+    return ScreenHeader(
+      title: _l10n.qiblaTitle,
+      meta: l10n.qiblaCityDistance(
+          widget.cityName, _distance.toStringAsFixed(0)),
+      actions: [
+        // Ganti gaya kompas = AKSI, jadi tempatnya trailing app bar, bukan
+        // diapit di antara tombol kembali dan judul. Sebelumnya pil berlabel
+        // selebar 161dp duduk di situ dan merebut ~45% lebar header: judul
+        // "Arah Kiblat" (butuh 140,6dp) terpaksa membungkus dua baris di
+        // 360dp dan terpotong di 320dp. Ikon saja membuatnya hemat ruang
+        // tanpa menambah tinggi.
+        //
+        // Label tetap dibawa Semantics + tooltip supaya aksi ini tidak jadi
+        // teka-teki ikon: pengguna yang belum tahu isi ikon palet tetap
+        // mendapat namanya saat menekan lama dan lewat TalkBack.
+        Semantics(
+          button: true,
+          label: l10n.qiblaSkinChange,
+          child: Tooltip(
+            message: l10n.qiblaSkinChange,
+            child: PressableScale(
+              onTap: () => showQiblaSkinPicker(context),
+              child: Container(
+                // 48dp: ambang target sentuh Android. Sebelumnya 40.
+                width: _headerActionSize,
+                height: _headerActionSize,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerHigh,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.35)),
                 ),
-              ],
-            ),
-          ),
-          // Ganti gaya kompas = AKSI, jadi tempatnya trailing app bar, bukan
-          // diapit di antara tombol kembali dan judul. Sebelumnya pil berlabel
-          // selebar 161dp duduk di situ dan merebut ~45% lebar header: judul
-          // "Arah Kiblat" (butuh 140,6dp) terpaksa membungkus dua baris di
-          // 360dp dan terpotong di 320dp. Ikon saja membuatnya hemat ruang
-          // tanpa menambah tinggi.
-          //
-          // Label tetap dibawa Semantics + tooltip supaya aksi ini tidak jadi
-          // teka-teki ikon: pengguna yang belum tahu isi ikon palet tetap
-          // mendapat namanya saat menekan lama dan lewat TalkBack.
-          Semantics(
-            button: true,
-            label: l10n.qiblaSkinChange,
-            child: Tooltip(
-              message: l10n.qiblaSkinChange,
-              child: PressableScale(
-                onTap: () => showQiblaSkinPicker(context),
-                child: Container(
-                  // 48dp: ambang target sentuh Android. Sebelumnya 40.
-                  width: _headerActionSize,
-                  height: _headerActionSize,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerHigh,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.35)),
-                  ),
-                  // Ikon app, bukan emoji: emoji render berbeda-beda per HP dan
-                  // tidak ikut warna tema.
-                  child: Icon(AppIcons.paletteOutlined,
-                      size: 20, color: AppColors.primary),
-                ),
+                // Ikon app, bukan emoji: emoji render berbeda-beda per HP dan
+                // tidak ikut warna tema.
+                child: Icon(AppIcons.paletteOutlined,
+                    size: 20, color: AppColors.primary),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

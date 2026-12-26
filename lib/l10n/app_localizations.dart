@@ -4126,12 +4126,6 @@ abstract class AppL10n {
   /// **'💡 Kalibrasi kompas: putar perangkat membentuk angka 8 beberapa kali untuk akurasi terbaik.'**
   String get qiblaCalibrationHint;
 
-  /// No description provided for @qiblaCompassLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'KOMPAS KIBLAT'**
-  String get qiblaCompassLabel;
-
   /// No description provided for @qiblaTitle.
   ///
   /// In id, this message translates to:
@@ -6327,12 +6321,6 @@ abstract class AppL10n {
   /// In id, this message translates to:
   /// **'Teks dalam Bahasa Indonesia'**
   String get contentNoteIndonesian;
-
-  /// No description provided for @dhCapsDailyHighlight.
-  ///
-  /// In id, this message translates to:
-  /// **'DAILY HIGHLIGHT'**
-  String get dhCapsDailyHighlight;
 
   /// No description provided for @naikChipQuizScore.
   ///

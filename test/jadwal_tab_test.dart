@@ -11,6 +11,7 @@ import 'package:muslim_leveling/theme/app_icons.dart';
 import 'package:muslim_leveling/l10n/app_localizations.dart';
 
 import 'helpers/app_wrap.dart';
+import 'helpers/golden_fonts.dart';
 
 void main() {
   /// Fixture kartu jadwal: cache prefs + locale apa pun. Dipakai ulang supaya
@@ -83,6 +84,22 @@ void main() {
     expect(find.byIcon(AppIcons.calendarMonth), findsNothing,
         reason: 'Hari Penting sudah pindah ke Home — jangan dirender lagi di sini');
     expect(find.text('Hari Penting Islam'), findsNothing);
+  });
+
+  group('lebar huruf asli', () {
+    setUpAll(loadGoldenFonts);
+
+    for (final code in ['id', 'en', 'tr', 'ms']) {
+      testWidgets('kartu sholat berikutnya muat di 320 dp ($code)', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpJadwal(tester, Locale(code), AppTheme.dark());
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('next-prayer name uses light-theme foreground', (tester) async {

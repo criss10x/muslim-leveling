@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../services/quran_data.dart';
 import '../services/quran_api.dart';
@@ -253,45 +254,50 @@ class _QuranReaderState extends State<QuranReader> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surfaceContainerLow,
-        title: Text(
-          widget.surah.nameLatin,
-          style: AppText.headlineMd().copyWith(color: AppColors.onSurface),
-        ),
-        actions: [
-          IconButton(
-            tooltip: AppL10n.of(context).qrDisplaySettings,
-            icon: const Icon(Icons.settings),
-            onPressed: () => showQuranDisplaySheet(context),
-          ),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                // Terjemahan/tafsir cuma 2 bahasa (id + en). Locale tr/ms dapat
-                // Inggris — katakan terus terang, jangan diamkan.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md,
-                    8,
-                    AppSpacing.md,
-                    0,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: ContentLangNote(
-                      locale: Localizations.localeOf(context),
-                      contentIsEnglish:
-                          quranUseEnglish(Localizations.localeOf(context)),
-                    ),
-                  ),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            ScreenHeader(
+              title: widget.surah.nameLatin,
+              actions: [
+                IconButton(
+                  tooltip: AppL10n.of(context).qrDisplaySettings,
+                  icon: const Icon(AppIcons.settings),
+                  onPressed: () => showQuranDisplaySheet(context),
                 ),
-                Expanded(child: _list(context, current)),
               ],
             ),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : Column(
+                      children: [
+                        // Terjemahan/tafsir cuma 2 bahasa (id + en). Locale tr/ms dapat
+                        // Inggris — katakan terus terang, jangan diamkan.
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            8,
+                            AppSpacing.md,
+                            0,
+                          ),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: ContentLangNote(
+                              locale: Localizations.localeOf(context),
+                              contentIsEnglish:
+                                  quranUseEnglish(Localizations.localeOf(context)),
+                            ),
+                          ),
+                        ),
+                        Expanded(child: _list(context, current)),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
       bottomNavigationBar: QuranPlayerBar(surah: widget.surah),
     );
   }

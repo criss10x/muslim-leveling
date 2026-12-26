@@ -1339,6 +1339,9 @@ class _ProfilTabState extends State<ProfilTab> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                         child: Container(
+                          // Tanpa ini Container menciut ke lebar isian dan jalur
+                          // kosongnya hilang.
+                          width: double.infinity,
                           height: 10,
                           decoration: BoxDecoration(
                             color: AppColors.surfaceContainerHigh,
@@ -1467,7 +1470,7 @@ class _ProfilTabState extends State<ProfilTab> {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Icon(AppIcons.gMobiledata, size: 22),
+            : const Icon(AppIcons.googleLogo, size: 22),
         label: Text(
           _googleLoginLoading
               ? AppL10n.of(context).profilConnecting
@@ -1846,18 +1849,6 @@ Widget _stats() {
     final sejak = _mulaiSejak(logs, Localizations.localeOf(context));
     final kosong = wajib == 0;
 
-    Widget divider() => Column(
-          children: [
-            const SizedBox(height: AppSpacing.xs),
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: AppColors.outlineVariant.withValues(alpha: 0.35),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-        );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1874,34 +1865,28 @@ Widget _stats() {
                       label: AppL10n.of(context).profilStatsWajib,
                       value: _angka(wajib),
                     ),
-                    divider(),
                     _statRow(
                       label: AppL10n.of(context).profilStatsSunnah,
                       value: _angka(sunnah),
                     ),
-                    divider(),
                     _statRow(
                       label: AppL10n.of(context).profilStatsVerses,
                       value: _angka(quranAyatTotal),
                     ),
-                    divider(),
                     _statRow(
                       label: AppL10n.of(context).profilStatsDailyAvg,
                       value: tilawahDailyAvg,
                       denom: ' ${AppL10n.of(context).profilUnitVerses}',
                     ),
-                    divider(),
                     _statRow(
                       label: AppL10n.of(context).profilStatsActiveDays,
                       value: _angka(activeDays),
                       denom: ' ${AppL10n.of(context).profilUnitDays}',
                     ),
-                    divider(),
                     _statRow(
                       label: AppL10n.of(context).profilStatsQuestDone,
                       value: _angka(questDone),
                     ),
-                    divider(),
                     _statRow(
                       label: AppL10n.of(context).profilStatsZikir,
                       value: _angka(zikirTotal),
@@ -1918,28 +1903,11 @@ Widget _stats() {
   /// Keterangan "Sejak" di bawah kartu statistik — konteks waktu untuk
   /// angka lifetime. Bukan tombol.
   Widget _statsFooter(String sejak) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: Column(
-        children: [
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: AppColors.outlineVariant.withValues(alpha: 0.35),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text(
-              AppL10n.of(context).profilStatsSince(sejak),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.bodyMd().copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return Text(
+      AppL10n.of(context).profilStatsSince(sejak),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppText.bodyMd().copyWith(color: AppColors.onSurfaceVariant),
     );
   }
 
