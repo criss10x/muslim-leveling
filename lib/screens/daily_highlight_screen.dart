@@ -271,7 +271,6 @@ class _DailyHighlightScreenState extends State<DailyHighlightScreen> {
     final h = _h;
     final hijri = _hijri;
     return Scaffold(
-      backgroundColor: Colors.transparent,
       // ponytail: JANGAN `bottom: false` di sini. Halaman ini di-PUSH dengan
       // Scaffold sendiri (bukan anak DashboardShell), jadi inset nav bar Android
       // TIDAK diurus siapa pun kalau dimatikan — footer "n dari N renungan
@@ -544,14 +543,17 @@ class _DailyHighlightScreenState extends State<DailyHighlightScreen> {
               color: AppColors.secondaryFixed,
             ),
           if (_tuntas(count)) const SizedBox(width: 6),
-          Text(
-            _tuntas(count)
-                ? AppL10n.of(context).dlDone
-                : AppL10n.of(context).dlProgress(done, count),
-            style: AppText.labelCapsSm().copyWith(
-              color: _tuntas(count)
-                  ? AppColors.secondaryFixed
-                  : AppColors.onSurfaceVariant,
+          Flexible(
+            child: Text(
+              _tuntas(count)
+                  ? AppL10n.of(context).dlDone
+                  : AppL10n.of(context).dlProgress(done, count),
+              textAlign: TextAlign.center,
+              style: AppText.labelCapsSm().copyWith(
+                color: _tuntas(count)
+                    ? AppColors.secondaryFixed
+                    : AppColors.onSurfaceVariant,
+              ),
             ),
           ),
         ],

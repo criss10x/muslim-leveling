@@ -69,6 +69,11 @@ void main() {
       );
       expect(back, findsOneWidget);
       expect(tester.getCenter(back).dx, 36);
+      // Tidak ada latar di belakang rute yang di-push: transparan = hitam.
+      final scaffold = tester.widget<Scaffold>(
+        find.ancestor(of: back, matching: find.byType(Scaffold)).first,
+      );
+      expect(scaffold.backgroundColor, isNot(Colors.transparent));
       expect(tester.takeException(), isNull);
 
       await tester.tap(back);
