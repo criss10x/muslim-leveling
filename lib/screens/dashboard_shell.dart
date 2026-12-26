@@ -175,7 +175,10 @@ class _DashboardShellState extends State<DashboardShell> {
               ),
             ),
             const SizedBox(height: 3),
-            AnimatedDefaultTextStyle(
+            // Satu baris: "AL-QUR'AN" membungkus di 320dp, dan skala font 2x
+            // melebihi tinggi bar.
+            Flexible(
+              child: AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 250),
               style: AppText.labelCapsSm().copyWith(
                 color: selected ? AppColors.primary : AppColors.onSurfaceVariant,
@@ -184,7 +187,8 @@ class _DashboardShellState extends State<DashboardShell> {
                     ? [Shadow(color: AppColors.primary.withValues(alpha: 0.6), blurRadius: 8)]
                     : null,
               ),
-              child: Text(label),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+            ),
             ),
           ],
         ),

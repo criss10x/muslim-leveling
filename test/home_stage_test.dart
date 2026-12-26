@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muslim_leveling/l10n/app_localizations.dart';
+import 'package:muslim_leveling/screens/dashboard_shell.dart';
 import 'package:muslim_leveling/screens/home_tab.dart';
 import 'package:muslim_leveling/services/game_service.dart';
 import 'package:muslim_leveling/services/locale_service.dart';
@@ -197,6 +198,24 @@ void main() {
           }
         }
       }
+    });
+  }
+
+  for (final locale in LocaleNotifier.supported) {
+    testWidgets('seluruh Home dan nav muat di 320 dp — $locale', (t) async {
+      // Tinggi 2400 supaya semua bagian Home ikut dibangun.
+      t.view.physicalSize = const Size(320, 2400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      GameService.setTestNow('15:40');
+      await t.pumpWidget(
+        appWrap(const DashboardShell(), locale: locale, theme: AppTheme.dark()),
+      );
+      await t.pump(const Duration(milliseconds: 300));
+      expect(t.takeException(), isNull);
+
+      final label = lookupAppL10n(locale).tabQuran.toUpperCase();
+      expect(t.getSize(find.text(label)).height, lessThan(20));
     });
   }
 
