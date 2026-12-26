@@ -1,8 +1,9 @@
-// Golden PERMANEN untuk hero tab Home (bukan sekali pakai).
+// Golden PERMANEN untuk kartu level tab Home (bukan sekali pakai).
+// Panggung sholat di atasnya punya golden sendiri: home_stage_golden_test.
 //
 // ponytail: `home_hero_hybrid_test.dart` mengunci PROPERTI widget (7 asersi
 // gradient/border/pattern/medallion), BUKAN layout — dia tidak akan menangkap
-// sapaan yang ter-ellipsis, baris yang bertambah, atau tabrakan dengan
+// judul rank yang ter-ellipsis, baris yang bertambah, atau tabrakan dengan
 // medallion. Golden ini yang menangkap itu. Satu PNG saja, tema gelap: gelap
 // adalah identitas utama app ini, dan varian kedua cuma menggandakan permukaan
 // CI (tiap bump engine Flutter = PNG harus di-regenerate sebagai commit sendiri,
@@ -64,7 +65,7 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
   activeThemePreset = AppThemePreset.darkEmerald;
 
-  testWidgets('lihat: hero home (sapaan + nama)', (tester) async {
+  testWidgets('lihat: kartu level home', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -79,18 +80,18 @@ void main() {
   // Arah sebaliknya dari bug lama: dulu user tanpa nama melihat "Muslim
   // Leveling • Lv 1" (appTitle dipakai sebagai pengganti nama). Sekarang harus
   // jatuh ke onbDefaultNickname, bukan ke nama app.
-  testWidgets('lihat: hero home (tanpa nama) — fallback, bukan appTitle', (
+  testWidgets('tanpa nama: sapaan jatuh ke nama default, bukan appTitle', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     _seed(nickname: '');
-    await _shot(
-      tester,
-      'goldens/home_hero_no_name.png',
-      expectText: 'Assalamualaikum, Pejuang',
+    await tester.pumpWidget(
+      appWrap(const Scaffold(body: HomeTab()), theme: AppTheme.dark()),
     );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Assalamualaikum, Pejuang'), findsOneWidget);
     expect(find.text('Muslim Leveling'), findsNothing,
         reason: 'nama app tidak boleh lagi jadi pengganti nama user');
   });

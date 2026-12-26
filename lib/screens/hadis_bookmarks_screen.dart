@@ -119,9 +119,8 @@ class _HadisBookmarksScreenState extends State<HadisBookmarksScreen> {
                             children: [
                               Text(
                                 l.hdNumber('${b.id}'),
-                                style: AppText.labelCaps().copyWith(
+                                style: AppText.labelCapsSm().copyWith(
                                   color: AppColors.onSurfaceVariant,
-                                  fontSize: 10,
                                 ),
                               ),
                               const Spacer(),

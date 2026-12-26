@@ -10,10 +10,25 @@ All notable user-facing changes. Newest first.
   Dzuhur, oker redup saat Ashar, bara di ufuk saat Maghrib, dan malam
   berbintang dari Isya sampai Subuh. Berganti pelan saat masuk waktu baru, dan
   langsung kalau "kurangi animasi" aktif di HP.
+- Home dibuka dengan sholat yang sedang berjalan: nama sholat, hitung mundur
+  yang bergerak tiap menit, satu tombol "Catat", dan lima titik sholat hari ini.
+  Kalau sholat sekarang sudah dicatat, tombolnya menawarkan sholat terlewat yang
+  masih bisa dicatat. Semuanya terlihat tanpa menggulir.
+- Menghapus catatan sholat wajib di Home sekarang minta konfirmasi dulu.
 
 ### Changed
 - Kartu hero di Home (tema gelap) sedikit tembus supaya langit waktu sholat
   terlihat di baliknya; glow hijau di bawah kartu dihapus.
+- Kartu level di Home lebih ringkas, peti harian jadi satu baris, dan Akses Cepat
+  menjadi kisi 4 x 2. Strip angka, ring, dan daftar sholat wajib yang lama
+  digabung ke panggung sholat.
+- Hitung mundur di Jadwal berwarna sian (waktu), bukan emas (hadiah).
+- Teks kecil di seluruh app minimal 11sp; sebelumnya ada yang 8sp.
+
+### Fixed
+- Label XP Dzuhur di hari Jumat menulis +25, padahal yang diberikan +20.
+- Kegagalan memuat Home menampilkan pesan dan tombol "Coba lagi", bukan teks
+  `DEBUG`.
 
 ## [1.1.4] - 2026-09-27
 

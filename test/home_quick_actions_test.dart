@@ -11,7 +11,7 @@ import 'package:muslim_leveling/theme/app_icons.dart';
 import 'helpers/app_wrap.dart';
 
 /// ponytail: penjaga struktur tab Home — 6 pintasan (5 lama + Hari Penting)
-/// harus ada di bawah ring "IBADAH HARI INI", dan section lama yang dipindah
+/// harus ada di Home, dan section lama yang dipindah
 /// tidak boleh muncul lagi (kalau muncul = pemindahan belum bersih / ada sisa
 /// render ganda).
 void main() {
@@ -59,6 +59,8 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpHome(tester);
     await tester.scrollUntilVisible(find.text('AKSES CEPAT'), 200);
+    await tester.ensureVisible(find.text('Hari Penting'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Hari Penting'), findsOneWidget,
         reason: 'Kartu Hari Penting harus jadi tile Akses Cepat ke-6');

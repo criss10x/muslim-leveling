@@ -122,8 +122,8 @@ class _BelajarArticleScreenState extends State<BelajarArticleScreen> {
                 Text(
                     '${AppL10n.of(context).blMinutesRead(module.estimatedMinutes)}'
                     ' • +${module.xpReward} XP',
-                    style: AppText.labelCaps().copyWith(
-                        color: AppColors.onSurfaceVariant, fontSize: 10)),
+                    style: AppText.labelCapsSm().copyWith(
+                        color: AppColors.onSurfaceVariant)),
               ],
             ),
           ),

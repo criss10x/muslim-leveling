@@ -151,7 +151,6 @@ class _SkinOption extends StatelessWidget {
                 style: AppText.labelCapsSm().copyWith(
                   color:
                       selected ? AppColors.primary : AppColors.onSurfaceVariant,
-                  fontSize: 10,
                   height: 1.25,
                 ),
               ),

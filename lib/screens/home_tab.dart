@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/home_stage.dart';
 import '../../widgets/tier_avatar.dart';
 import '../../services/game_service.dart';
 import '../../services/widget_link.dart';
@@ -29,9 +30,7 @@ import '../l10n/app_localizations.dart';
 
 /// Baris Bonus Quest Sunnah — urut waktu ibadah.
 /// ponytail: SATU daftar dipakai dua tempat (list di `_BonusQuest` dan
-/// denominator ring di `_ritualRings`). Sebelumnya ring memakai literal `/8`
-/// terpisah, jadi daftar bisa jadi 9 baris sementara ring tetap bilang 8 —
-/// tanpa satu pun tes gagal. Panjangnya wajib == `GameService.sunnahKeys`.
+/// hitungan di judulnya). Panjangnya wajib == `GameService.sunnahKeys`.
 /// ponytail: teks (nama + keterangan) tidak lagi di tabel — diambil dari ARB
 /// lewat [_sunnahText]. Tabel ini hanya memegang kunci + ikon.
 const _sunnahQuests = <(String, IconData)>[
@@ -78,17 +77,6 @@ const _sunnahQuests = <(String, IconData)>[
   _ => (key, ''),
 };
 
-/// Nama sholat untuk UI, dari ARB. Dipakai header sheet bonus, label baris
-/// WAJIB QUEST, dan sumber layar naik-level.
-String _prayerName(String key, AppL10n l10n) => switch (key) {
-  'subuh' => l10n.prayerSubuh,
-  'dzuhur' => l10n.prayerDzuhur,
-  'ashar' => l10n.prayerAshar,
-  'maghrib' => l10n.prayerMaghrib,
-  'isya' => l10n.prayerIsya,
-  _ => key,
-};
-
 /// Home / Dashboard Utama — live game logic (port V3), design preserved.
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -111,11 +99,6 @@ class _HomeTabState extends State<HomeTab> {
   /// Kunci daftar quest: dipakai untuk menggulir ke sana saat app dibuka dari
   /// tap widget (deep link `...://quests`).
   final GlobalKey _questSectionKey = GlobalKey();
-
-  /// Jangkar cadangan: section prayer-quests selalu lebih dekat ke atas, jadi
-  /// ia sudah ter-render saat section daftar quest belum. Dipakai kalau
-  /// daftar quest belum terpasang.
-  final GlobalKey _questAnchorKey = GlobalKey();
   final ScrollController _scrollCtl = ScrollController();
 
   @override
@@ -260,6 +243,33 @@ class _HomeTabState extends State<HomeTab> {
     }
   }
 
+  /// Ketukan titik sholat. Menghapus catatan minta konfirmasi dulu: titiknya
+  /// kecil dan penghapusan mengurangi XP.
+  Future<void> _onPrayerDot(String prayer) async {
+    if (GameService.isPrayerCheckedToday(prayer)) {
+      final l10n = AppL10n.of(context);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.homeUnlogTitle(wajibLabel(prayer, l10n))),
+          content: Text(l10n.homeUnlogBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.homeUnlogConfirm),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    await _togglePrayer(prayer, 'wajib');
+  }
+
   Future<void> _togglePrayer(String prayer, String type) async {
     // Di luar window (mis. Subuh lewat 3 jam dari adzan) status beku —
     // tidak bisa dicentang ataupun dibatalkan lagi.
@@ -323,7 +333,7 @@ class _HomeTabState extends State<HomeTab> {
               levelsGained: levelsGained,
               source: AppL10n.of(
                 context,
-              ).homeLevelUpSource(_prayerName(prayer, AppL10n.of(context)))),
+              ).homeLevelUpSource(wajibLabel(prayer, AppL10n.of(context)))),
         ),
       );
     }
@@ -347,7 +357,7 @@ class _HomeTabState extends State<HomeTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.homeAskWajibTitle(_prayerName(prayer, l10n)),
+                l10n.homeAskWajibTitle(wajibLabel(prayer, l10n)),
                 style: AppText.titleLg().copyWith(color: AppColors.onSurface),
               ),
               const SizedBox(height: 2),
@@ -518,33 +528,45 @@ class _HomeTabState extends State<HomeTab> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: 100),
             children: [
-              _section(0, _heroRank(info)),
-              const SizedBox(height: AppSpacing.sm),
-              _section(1, _hudStrip()),
-              const SizedBox(height: AppSpacing.lg),
-              _section(2, _ritualRings()),
-              const SizedBox(height: AppSpacing.lg),
-              _section(4, _quickActions()),
-              const SizedBox(height: AppSpacing.lg),
-              KeyedSubtree(key: _questAnchorKey, child: _section(5, _prayerQuests())),
-              const SizedBox(height: AppSpacing.lg),
-              _section(6, _dailyChest()),
-              const SizedBox(height: AppSpacing.lg),
-              if (_state.quests.isNotEmpty)
-                KeyedSubtree(key: _questSectionKey, child: _section(7, _questList())),
-              if (_state.quests.isNotEmpty)
-                const SizedBox(height: AppSpacing.lg),
-              _section(8, _BonusQuest(state: _state, onToggle: (id) => _togglePrayer(id, 'sunnah'))),
-              const SizedBox(height: AppSpacing.lg),
-              _section(9, _sideQuest(context)),
-              if (_error.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Text(
-                    'DEBUG: $_error',
-                    style: const TextStyle(color: Colors.red),
+              _section(
+                HomeStage(
+                  state: _state,
+                  nickname: _nickname,
+                  onPrayerTap: _onPrayerDot,
+                  onOpenChest: _claimChest,
+                ),
+              ),
+              if (_error.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                _section(
+                  ErrorRetry(
+                    message: AppL10n.of(context).homeLoadFailed,
+                    onRetry: _load,
                   ),
                 ),
+              ],
+              const SizedBox(height: AppSpacing.lg),
+              _section(_heroRank(info)),
+              const SizedBox(height: AppSpacing.sm),
+              _section(_dailyChest()),
+              const SizedBox(height: AppSpacing.lg),
+              _section(_quickActions()),
+              const SizedBox(height: AppSpacing.lg),
+              if (_state.quests.isNotEmpty) ...[
+                KeyedSubtree(
+                  key: _questSectionKey,
+                  child: _section(_questList()),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              _section(
+                _BonusQuest(
+                  state: _state,
+                  onToggle: (id) => _togglePrayer(id, 'sunnah'),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              _section(_sideQuest(context)),
             ],
           ),
         ),
@@ -552,8 +574,8 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  /// Wrapper — langsung tanpa Entrance.
-  Widget _section(int index, Widget child) {
+  /// Margin layar kiri-kanan.
+  Widget _section(Widget child) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: child,
@@ -561,8 +583,8 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // ── HUD chrome budget ─────────────────────────────────────────────
-  // Redesign minimalis: glow & border HANYA di (1) hero Status Window,
-  // (2) baris "aktif sekarang" (cyan hairline), (3) shimmer claimable.
+  // Redesign minimalis: glow & border HANYA di (1) tombol panggung dan kartu
+  // level, (2) baris "aktif sekarang", (3) shimmer claimable.
   // Kartu tenang pakai FlatCard, header pakai HudHeader (common.dart).
   //
   // ponytail: baris header (logo 22px + "MUSLIM LEVELING" + gear) DIHAPUS
@@ -580,8 +602,6 @@ class _HomeTabState extends State<HomeTab> {
     final l10n = AppL10n.of(context);
     final tier = getTierVisualConfig(getTierName(info.level));
     final light = isLightTheme;
-    final tierP = tier.inkPrimary;
-    final tierS = tier.inkSecondary;
     final heroAccent = light ? AppColors.primary : tier.inkPrimary;
     final heroWash = light ? AppColors.primaryContainer : tier.inkPrimary;
     // Tema gelap: dasar hero tembus supaya langit waktu sholat terlihat
@@ -636,103 +656,57 @@ class _HomeTabState extends State<HomeTab> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Sapaan lebar penuh — TIDAK dibagi baris dengan medallion.
-                  // ponytail: diukur (JetBrainsMono-Bold 12, letterSpacing 1.2),
-                  // "ASSALAMUALAIKUM, " sendiri sudah 141,6px. Budget sebaris
-                  // medallion cuma 280px @412 / 228px @360 (nama >10 char sudah
-                  // ellipsis di 360 — pasar utama app ini), sedangkan lebar penuh
-                  // kartu 364px @412 / 312px @360 menampung nama sampai ~20 char.
-                  // Nickname di-cap 20 char di onboarding, jadi ellipsis 1 baris
-                  // wajib ada.
-                  Text(
-                    l10n.homeGreeting(
-                      _nickname.isEmpty ? l10n.onbDefaultNickname : _nickname,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.labelCaps().copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(
-                        // Light: bright tier colors (some are white/gold)
-                        // vanish on the near-white card — use solid ink.
-                        // Dark: keep the tier gradient (gaming identity).
-                        child: isLightTheme
-                            ? Text(
-                                GameService.getRankTitle(info.level),
-                                style: AppText.headlineMd().copyWith(
-                                  color: AppColors.onSurface,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              )
-                            : ShaderMask(
-                                shaderCallback: (rect) => LinearGradient(
-                                  colors: [tierP, tierS],
-                                ).createShader(rect),
-                                child: Text(
-                                  GameService.getRankTitle(info.level),
-                                  style: AppText.headlineMd().copyWith(
-                                    color: Colors.white,
-                                    shadows: [
-                                      Shadow(
-                                        color: tierP.withValues(alpha: 0.5),
-                                        blurRadius: 12,
-                                      ),
-                                    ],
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
                       _RankMedallion(tier: tier, light: light),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
-                        // ponytail: dulu 'XP PROGRESS' — mubazir karena baris di
-                        // bawah bar ini sudah menulis '{n} XP TO NEXT RANK', jadi
-                        // "XP" muncul dua kali. Diganti level: level itu konteks
-                        // dari bar progres, dan setelah baris '{nama} • Lv N'
-                        // dihapus, satu-satunya penunjuk level lain ada di dalam
-                        // medallion pada fontSize 8 (di bawah baseline 12sp).
-                        // Pakai key yang SUDAH ADA (homeLevelShort: 'LV {level}'
-                        // / 'SVY {level}' di tr) — jangan bikin key baru.
-                        child: Text(
-                          l10n.homeLevelShort(info.level),
-                          style: AppText.labelCaps().copyWith(
-                            color: AppColors.onSurface,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      AnimatedCount(
-                        value: info.xpInCurrentLevel,
-                        suffix: ' / ${info.xpNeededForNextLevel}',
-                        style: AppText.bodyMd().copyWith(
-                          color: AppColors.primary,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Tinta biasa, bukan warna tier: sebagian tier
+                            // (mis. Mythic Immortal #111827) tidak terbaca di
+                            // kartu gelap. Identitas tier dibawa medali + bar.
+                            Text(
+                              GameService.getRankTitle(info.level),
+                              style: AppText.titleLg().copyWith(
+                                color: AppColors.onSurface,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.homeLevelShort(info.level),
+                                    style: AppText.labelCaps().copyWith(
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                AnimatedCount(
+                                  value: info.xpInCurrentLevel,
+                                  suffix: ' / ${info.xpNeededForNextLevel}',
+                                  style: AppText.bodyMd().copyWith(
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.sm),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     child: Container(
@@ -798,271 +772,22 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  /// Satu strip HUD datar menggantikan 3 kartu (sholat aktif, next, streak).
-  /// Cyan hanya untuk "sekarang", gold hanya untuk streak — disiplin warna.
-  Widget _hudStrip() {
-    final l10n = AppL10n.of(context);
-    final current = GameService.currentPrayerInfo(_state.timings, l10n);
-    final np = GameService.nextPrayerInfo(_state.timings, l10n);
-
-    Widget cell(String label, String value, String sub, Color valueColor) {
-      return Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: AppText.labelCapsSm().copyWith(
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.titleLg().copyWith(
-                color: valueColor,
-                fontSize: 16,
-                height: 1.1,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              sub,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.bodyMd().copyWith(
-                color: AppColors.onSurfaceVariant,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    Widget vDivider() => Container(
-      width: 1,
-      height: 40,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      color: AppColors.outlineVariant.withValues(alpha: 0.35),
-    );
-
-    return FlatCard(
-      child: Row(
-        children: [
-          cell(
-            current.label.toUpperCase(),
-            current.name,
-            current.time,
-            AppColors.tertiary,
-          ),
-          vDivider(),
-          cell(l10n.homeNext, np.name, np.countdown, AppColors.onSurface),
-          vDivider(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.homeCapsStreak,
-                style: AppText.labelCapsSm().copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Icon(
-                    AppIcons.localFireDepartment,
-                    color: AppColors.goldInk,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 2),
-                  Text(
-                    '${_state.heroStreak.current}',
-                    style: AppText.titleLg().copyWith(
-                      color: AppColors.goldInk,
-                      fontSize: 16,
-                      height: 1.1,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                AppL10n.of(context).homeUnitDays,
-                style: AppText.bodyMd().copyWith(
-                  color: AppColors.onSurfaceVariant,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _ritualRings() {
-    final l10n = AppL10n.of(context);
-    final wajib = GameService.checkedWajibToday;
-    final sunnah = GameService.sunnahCountToday;
-    // Side quest selesai hari ini — sync dengan _sideQuest() (4 kartu).
-    final sideDone = [
-      GameService.isPrayerCheckedToday('sedekah'),
-      GameService.tilawahDoneToday,
-      GameService.isPrayerCheckedToday('zikir100'),
-      GameService.isPrayerCheckedToday('hadis5'),
-    ].where((d) => d).length;
-    final wProgress = (wajib / 5).clamp(0.0, 1.0);
-    // ponytail: denominator dari daftar, bukan literal — ring dan baris
-    // Bonus Quest tidak bisa lagi berbeda hitungan.
-    final sProgress = (sunnah / _sunnahQuests.length).clamp(0.0, 1.0);
-    final sqProgress = (sideDone / 4).clamp(0.0, 1.0);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        HudHeader(AppL10n.of(context).homeRitualToday),
-        FlatCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 130,
-                height: 130,
-                child: CustomPaint(
-                  painter: _RingsPainter(
-                    wProgress,
-                    sProgress,
-                    sqProgress,
-                    AppColors.surfaceContainerHighest,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  children: [
-                    _ringStat(
-                      AppL10n.of(context).homeRingWajib,
-                      '$wajib/5',
-                      AppColors.primary,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _ringStat(l10n.homeCapsSunnah,
-                        '$sunnah/${_sunnahQuests.length}', AppColors.secondaryFixed),
-                    const SizedBox(height: AppSpacing.sm),
-                    _ringStat(l10n.homeSideQuestTitle, '$sideDone/4',
-                        AppColors.tertiary),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _ringStat(String label, String value, Color color) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        // ponytail: Expanded, bukan Text + Spacer. labelCaps() itu 12px + track
-        // 1.2 ("SIDE QUEST" ≈ 100dp), sementara kolomnya cuma ~108dp di layar
-        // 360dp — labelnya didorong keluar oleh Spacer dan RenderFlex overflow.
-        // Expanded memberi ruang yang tersisa SETELAH value; label mengalah
-        // dulu (ellipsis) alih-alih meluber. Nilainya tetap tidak pernah
-        // terpotong karena tidak fleksibel.
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.labelCaps().copyWith(
-              color: AppColors.onSurfaceVariant,
-              fontSize: 10,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Text(value, style: AppText.bodyMd().copyWith(color: color)),
-      ],
-    );
-  }
-
-  Widget _prayerQuests() {
-    final wajib = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
-    final done = GameService.checkedWajibToday;
-    final friday = DateTime.now().weekday == DateTime.friday;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        HudHeader(
-          AppL10n.of(context).homeWajibQuest,
-          meta: '$done/5',
-          accent: done == 5 ? AppColors.primary : null,
-        ),
-        ...wajib.map((p) {
-          final done = GameService.isPrayerCheckedToday(p);
-          final t = _state.timings;
-          final active = !done && GameService.isCurrentOrUpcoming(p, t);
-          final locked = !done && !GameService.isPrayerWindowOpen(p, t);
-          // ponytail: Jumat replaces Dzuhur label on Friday
-          final isJumat = friday && p == 'dzuhur';
-          final xp = isJumat
-              ? 25
-              : (const {
-                      'subuh': 30,
-                      'dzuhur': 20,
-                      'ashar': 20,
-                      'maghrib': 25,
-                      'isya': 25,
-                    }[p] ??
-                    15);
-          final l10n = AppL10n.of(context);
-          final label = isJumat ? l10n.prayerJumat : _prayerName(p, l10n);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: _prayerRow(
-              isJumat ? 'jumat' : p,
-              label,
-              done,
-              active,
-              locked,
-              () => _togglePrayer(p, 'wajib'),
-              xp,
-            ),
-          );
-        }),
-      ],
-    );
-  }
-
-  /// ponytail: one pill, three callers — wajib/sunnah/tilawah share this.
+  /// ponytail: one pill untuk keempat side quest.
   /// Flat tint (tanpa shadow) — kosakata RPG tetap, chrome hilang.
   Widget _xpPill(
     int xp,
     Color accent,
     Color onAccent, {
     bool done = false,
-    bool locked = false,
   }) {
     final l10n = AppL10n.of(context);
     final muted = AppColors.onSurfaceVariant;
-    final fg = locked ? muted.withValues(alpha: 0.7) : (done ? muted : accent);
-    final bg = locked || done
+    final fg = done ? muted : accent;
+    final bg = done
         ? AppColors.surfaceContainerHigh.withValues(alpha: 0.6)
         : accent.withValues(alpha: 0.14);
-    final label =
-        locked ? l10n.homeCapsLocked : (done ? l10n.homeCapsDone : '+$xp XP');
-    final glyph = locked ? AppIcons.lock : (done ? AppIcons.check : AppIcons.bolt);
+    final label = done ? l10n.homeCapsDone : '+$xp XP';
+    final glyph = done ? AppIcons.check : AppIcons.bolt;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm + 2,
@@ -1079,89 +804,12 @@ class _HomeTabState extends State<HomeTab> {
           const SizedBox(width: 3),
           Text(
             label,
-            style: AppText.labelCaps().copyWith(
+            style: AppText.labelCapsSm().copyWith(
               color: fg,
-              fontSize: 10,
               fontWeight: FontWeight.w700,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  /// ponytail: time-of-day glyph per wajib prayer — replaces generic check_circle.
-  /// Color encodes state: done=primary, locked=grey, active=tertiary, else muted.
-  IconData _prayerIcon(String key) => switch (key) {
-    'subuh' => AppIcons.wbTwilight, // fajar
-    'dzuhur' => AppIcons.wbSunny, // terik
-    'jumat' => AppIcons.mosque, // Jumat spesial
-    'ashar' => AppIcons.wbCloudy, // sore
-    'maghrib' => AppIcons.brightness3, // senja (crescent)
-    'isya' => AppIcons.nightsStay, // malam
-    _ => AppIcons.circleOutlined,
-  };
-
-  Widget _prayerRow(
-    String key,
-    String name,
-    bool done,
-    bool active,
-    bool locked,
-    VoidCallback onTap,
-    int xp,
-  ) {
-    final dimmed = locked && !done;
-    final iconColor = done
-        ? AppColors.primary
-        : (locked
-              ? AppColors.onSurfaceVariant
-              : (active ? AppColors.tertiary : AppColors.onSurfaceVariant));
-    return PressableScale(
-      onTap: locked ? null : onTap,
-      child: Opacity(
-        opacity: dimmed ? 0.45 : 1.0,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            // Datar; hairline cyan HANYA di baris yang aktif sekarang —
-            // satu-satunya sorotan dalam daftar.
-            color: active
-                ? AppColors.tertiary.withValues(alpha: 0.06)
-                : AppColors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppRadius.xxl),
-            border: active
-                ? Border.all(color: AppColors.tertiary.withValues(alpha: 0.5))
-                : null,
-          ),
-          child: Row(
-            children: [
-              Icon(_prayerIcon(key), color: iconColor, size: 22),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  name,
-                  style: AppText.bodyMd().copyWith(
-                    color: done
-                        ? AppColors.onSurfaceVariant
-                        : AppColors.onSurface,
-                  ),
-                ),
-              ),
-              _xpPill(
-                xp,
-                AppColors.primary,
-                AppColors.onPrimary,
-                done: done,
-                locked: locked,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1252,32 +900,15 @@ class _HomeTabState extends State<HomeTab> {
                       ),
                       Text(
                         '${q.progress}/${q.target} • +${q.xpReward} XP',
-                        style: AppText.labelCaps().copyWith(
+                        style: AppText.labelCapsSm().copyWith(
                           color: AppColors.onSurfaceVariant,
-                          fontSize: 10,
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (claimable)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                    ),
-                    child: Text(
-                      l10n.homeCapsClaim,
-                      style: AppText.labelCaps().copyWith(
-                        color: AppColors.onPrimary,
-                        fontSize: 10,
-                      ),
-                    ),
-                  )
+                  _claimChip(l10n)
                 else if (q.claimed)
                   Icon(
                     AppIcons.check,
@@ -1294,11 +925,21 @@ class _HomeTabState extends State<HomeTab> {
 
   Widget _sideQuest(BuildContext context) {
     final sedekahDone = GameService.isPrayerCheckedToday('sedekah');
+    final sideDone = [
+      sedekahDone,
+      GameService.tilawahDoneToday,
+      GameService.isPrayerCheckedToday('zikir100'),
+      GameService.isPrayerCheckedToday('hadis5'),
+    ];
+    final sideCount = sideDone.where((d) => d).length;
     const xp = 15;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        HudHeader(AppL10n.of(context).homeSideQuestTitle),
+        HudHeader(
+          AppL10n.of(context).homeSideQuestTitle,
+          meta: '$sideCount/${sideDone.length}',
+        ),
         PressableScale(
           onTap: () => _togglePrayer('sedekah', 'sedekah'),
           child: FlatCard(
@@ -1571,17 +1212,8 @@ class _HomeTabState extends State<HomeTab> {
         onTap: () => _push(const HariPentingScreen()),
         daily: false,
       ),
-      // Ayat Rekomendasi. Label sengaja "Rekomendasi" saja, bukan "Ayat
-      // Rekomendasi". Terukur dgn font bundel (JetBrainsMono-Bold 10sp, ls 1.0)
-      // di ruang label 77,3px @360dp / 94,7px @412dp:
-      //   "Asmaul Husna" / "Hari Penting" 132px (58% @360) — sudah ada
-      //   "Rekomendasi"                   121px (64%) — lebih ringan dari itu
-      //   "Ayat Rekomendasi"              176px (44%) — paling kecil di halaman
-      // Jadi label pendek membuat tile ini TIDAK menjadi yang paling menyusut;
-      // memakai nama penuh akan menjadikannya yang terkecil, di sebelah tile
-      // yang teksnya 10sp utuh. Judul HALAMAN tetap "Ayat rekomendasi, kamu lagi
-      // ngerasain apa?" (l10n.situasiTitle), jadi penamaan pilihan user utuh di
-      // tempat yang paling penting.
+      // Ayat Rekomendasi. Label sengaja "Rekomendasi" saja: nama penuh tidak
+      // muat di kolom kisi. Judul halamannya tetap lengkap (l10n.situasiTitle).
       // Ikon: menuBook (bukan autoStories — sudah dipakai tile Hadis).
       (
         icon: AppIcons.menuBook,
@@ -1620,97 +1252,72 @@ class _HomeTabState extends State<HomeTab> {
               ? AppColors.primary
               : null,
         ),
-        FlatCard(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            children: [
-              // ponytail: kisi 3 kolom, SATU jalur kode untuk semua baris.
-              // Sebelumnya baris 2 dirakit manual dengan Spacer(flex: 1):
-              // hasilnya tile baris 2 = 115px sedangkan baris 1 = 111px, plus
-              // lubang 114px di kanan. Sekarang baris terakhir yang tidak penuh
-              // dipad slot kosong → tiap tile persis 1/3 kolom, gap seragam.
-              for (var i = 0; i < tiles.length; i += 3) ...[
-                if (i > 0) const SizedBox(height: AppSpacing.sm),
-                _actionRow(tiles.sublist(i, (i + 3).clamp(0, tiles.length))),
-              ],
-            ],
-          ),
+        // Kisi 4 x 2 langsung di kanvas: kartu + tile + chip ikon dulu tiga
+        // lapis kotak untuk satu ikon.
+        Column(
+          key: const Key('home-quick-grid'),
+          children: [
+            for (var i = 0; i < tiles.length; i += _quickColumns)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = i; c < i + _quickColumns; c++)
+                    Expanded(
+                      child: c < tiles.length
+                          ? _actionTile(
+                              tiles[c].icon,
+                              tiles[c].label,
+                              tiles[c].onTap,
+                              done: tiles[c].done,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
+          ],
         ),
       ],
     );
   }
 
-  /// Satu baris kisi 3 kolom. Baris terakhir yang tidak penuh dipad slot
-  /// kosong supaya kedua tile tetap 1/3 lebar kolom (bukan melar jadi lebih
-  /// lebar dari tile di atasnya).
-  Widget _actionRow(
-    List<({IconData icon, String label, VoidCallback onTap, bool done})> row,
-  ) {
-    return Row(
-      children: [
-        for (var i = 0; i < 3; i++) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: i < row.length
-                ? _actionTile(
-                    row[i].icon,
-                    row[i].label,
-                    row[i].onTap,
-                    done: row[i].done,
-                  )
-                // ponytail: slot kosong, BUKAN Spacer. Spacer berbagi sisa
-                // ruang sehingga tile sebelumnya ikut melar (115 vs 111px).
-                // SizedBox.shrink (bukan .expand) — Row tinggi tak terbatas,
-                // .expand minta tinggi infinity dan meledak.
-                : const SizedBox.shrink(),
-          ),
-        ],
-      ],
-    );
-  }
+  static const _quickColumns = 4;
 
-  /// [done] → badge cek emas di pojok chip ikon (dipakai Renungan setelah 4/4).
+  /// [done] → badge cek emas di pojok ikon (dipakai Renungan setelah 4/4).
   Widget _actionTile(
     IconData icon,
     String label,
     VoidCallback onTap, {
     bool done = false,
   }) {
+    final style = AppText.bodySm().copyWith(color: AppColors.onSurface);
+    // Di atas 1,3x kata seperti "Penting" lebih lebar dari kolomnya dan patah
+    // di tengah kata.
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
+    final text = Text(
+      label,
+      style: style,
+      textScaler: scaler,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+    );
     return PressableScale(
       pressedScale: 0.95,
       onTap: onTap,
       child: Container(
+        color: Colors.transparent, // seluruh kolom menangkap sentuhan
         padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.md,
-          horizontal: AppSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          vertical: AppSpacing.xs,
+          horizontal: 2,
         ),
         child: Column(
           children: [
-            // ponytail: chip ikon = lapisan KEDUA (wash tile 10% → chip 18%).
-            // Referensi appllama: "Icon Square Badges" (Gravl) & "Rounded
-            // Feature Cards" (Quran Widgets, kartu lebih terang dari latar).
-            // Glyph telanjang di atas wash terbaca datar; chip memberi
-            // kedalaman tanpa shadow — AppShadow sengaja kosong, jadi
-            // kedalaman HARUS dari tangga kecerahan, bukan bayangan.
-            // Badge `done` pindah ke pojok chip (dulu pojok glyph 24px).
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                  ),
-                  child: Icon(icon, size: 22, color: AppColors.primary),
-                ),
+                Icon(icon, size: 28, color: AppColors.primary),
                 if (done)
                   Positioned(
-                    right: -3,
+                    right: -5,
                     top: -3,
                     child: Icon(
                       AppIcons.checkCircle,
@@ -1721,17 +1328,22 @@ class _HomeTabState extends State<HomeTab> {
               ],
             ),
             const SizedBox(height: 6),
-            // FittedBox: label tile tidak boleh dipotong ellipsis di lebar 1/3
-            // kolom. Terukur (JetBrainsMono-Bold 10sp, letterSpacing 1.0) ruang
-            // teks hanya 85,3px @360 dan 94,7px @412 — "Important Dates" 105px,
-            // "Önemli Günler" 91px. Menyusut sedikit lebih baik daripada
-            // "Hari Pent…" yang tak bisa dibaca.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                style: AppText.labelCapsSm().copyWith(color: AppColors.onSurface),
-              ),
+            // Tinggi dua baris untuk semua tile supaya kisinya rata walau
+            // hanya sebagian label yang membungkus.
+            SizedBox(
+              height:
+                  (scaler.scale(style.fontSize!) * style.height! * 2)
+                      .ceilToDouble(),
+              width: double.infinity,
+              // Dua kata membungkus; satu kata panjang ("Recommended") tidak
+              // bisa dibungkus, jadi disusutkan daripada terpotong.
+              child: label.contains(' ')
+                  ? text
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.topCenter,
+                      child: text,
+                    ),
             ),
           ],
         ),
@@ -1763,126 +1375,78 @@ class _HomeTabState extends State<HomeTab> {
 
 
   // ─── Daily Reward Chest ───
+  /// Satu baris. Jumlah wajib tidak diulang di sini — sudah di panggung.
   Widget _dailyChest() {
     final l10n = AppL10n.of(context);
-    final wajibDone = GameService.checkedWajibToday;
     final isOpened = GameService.isDailyChestOpened;
     final isReady = GameService.isDailyChestAvailable;
-    final totalWajib = 5;
+    final (emoji, label, subtitle) = isOpened
+        ? ('📭', l10n.homeChestOpenedLabel, l10n.homeChestOpenedSub)
+        : isReady
+        ? ('🎁', l10n.homeChestReadyLabel, l10n.homeChestReadySub)
+        : ('🔒', l10n.homeChestTitle, l10n.homeChestLocked);
 
-    // Determine state
-    final String emoji;
-    final String label;
-    final String subtitle;
-    final Color accent;
-    final bool canTap;
-
-    if (isOpened) {
-      emoji = '📭';
-      label = l10n.homeChestOpenedLabel;
-      subtitle = l10n.homeChestOpenedSub;
-      accent = AppColors.onSurfaceVariant;
-      canTap = false;
-    } else if (isReady) {
-      emoji = '🎁';
-      label = l10n.homeChestReadyLabel;
-      subtitle = l10n.homeChestReadySub;
-      accent = AppColors.tertiary;
-      canTap = true;
-    } else {
-      emoji = '🔒';
-      label = l10n.homeChestTitle;
-      subtitle = l10n.homeChestLocked;
-      accent = AppColors.primary;
-      canTap = false;
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        HudHeader(
-          l10n.homeChestTitle,
-          meta: isOpened
-              ? l10n.homeChestMetaOpened
-              : l10n.homeChestMetaProgress(wajibDone, totalWajib),
-          accent: isReady ? AppColors.tertiary : null,
-        ),
-        PressableScale(
-          onTap: canTap ? _claimChest : null,
-          child: ShimmerSweep(
-            enabled: isReady,
-            color: AppColors.tertiary,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: isReady
-                    ? AppColors.tertiary.withValues(alpha: 0.08)
-                    : AppColors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(AppRadius.xxl),
-                border: isReady
-                    ? Border.all(
-                        color: AppColors.tertiary.withValues(alpha: 0.5),
-                      )
-                    : null,
-              ),
-              child: Row(
-                children: [
-                  Text(emoji, style: const TextStyle(fontSize: 30)),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style: AppText.labelCaps().copyWith(
-                            color: accent,
-                            fontSize: 11,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: AppText.bodyMd().copyWith(
-                            color: AppColors.onSurface,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        // Progress dots: 5 wajib
-                        Row(
-                          children: List.generate(totalWajib, (i) {
-                            final done = i < wajibDone;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: done
-                                      ? accent
-                                      : accent.withValues(alpha: 0.2),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                      ],
+    return PressableScale(
+      onTap: isReady ? _claimChest : null,
+      child: ShimmerSweep(
+        enabled: isReady,
+        color: AppColors.goldFill,
+        child: FlatCard(
+          key: const Key('home-daily-chest'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 24)),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Emas = hadiah; tombolnya tetap emerald.
+                    Text(
+                      label,
+                      style: AppText.labelCapsSm().copyWith(
+                        color: isReady
+                            ? AppColors.goldInk
+                            : AppColors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  if (canTap)
-                    Icon(AppIcons.arrowForwardIos, color: accent, size: 18),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: AppText.bodyMd().copyWith(
+                        color: AppColors.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              if (isReady) ...[
+                const SizedBox(width: AppSpacing.sm),
+                _claimChip(l10n),
+              ],
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
+
+  /// Penanda "bisa diklaim" — dipakai quest harian dan peti.
+  Widget _claimChip(AppL10n l10n) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 4),
+    decoration: BoxDecoration(
+      color: AppColors.primary,
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+    ),
+    child: Text(
+      l10n.homeCapsClaim,
+      style: AppText.labelCapsSm().copyWith(color: AppColors.onPrimary),
+    ),
+  );
 
   void _claimChest() async {
     final reveal = await GameService.claimDailyChest();
@@ -1941,61 +1505,6 @@ class _HomeTabState extends State<HomeTab> {
 
 }
 
-class _RingsPainter extends CustomPainter {
-  final double wajib, sunnah, sideQuest;
-
-  /// Warna latar ring ditangkap saat konstruksi: ia berubah antar preset
-  /// (0xFF2A312E di dark, 0xFFD1D5DB di light), jadi kalau dibaca langsung di
-  /// `paint()` perubahannya tidak pernah terdeteksi.
-  final Color trackColor;
-
-  _RingsPainter(this.wajib, this.sunnah, this.sideQuest, this.trackColor);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radii = [56.0, 42.0, 28.0];
-    final colors = [
-      AppColors.primary,
-      AppColors.secondaryFixed,
-      AppColors.tertiary,
-    ];
-    final progresses = [wajib, sunnah, sideQuest];
-
-    for (var i = 0; i < radii.length; i++) {
-      final paintBg = Paint()
-        ..color = trackColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 8
-        ..strokeCap = StrokeCap.round;
-      canvas.drawCircle(center, radii[i], paintBg);
-
-      if (progresses[i] > 0) {
-        final paintFg = Paint()
-          ..color = colors[i]
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 8
-          ..strokeCap = StrokeCap.round;
-        final sweep = 2 * 3.14159 * progresses[i];
-        canvas.drawArc(
-          Rect.fromCircle(center: center, radius: radii[i]),
-          -3.14159 / 2,
-          sweep,
-          false,
-          paintFg,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _RingsPainter old) =>
-      old.wajib != wajib ||
-      old.sunnah != sunnah ||
-      old.sideQuest != sideQuest ||
-      old.trackColor != trackColor;
-}
-
 class _RankMedallion extends StatelessWidget {
   final TierVisualConfig tier;
   final bool light;
@@ -2008,8 +1517,8 @@ class _RankMedallion extends StatelessWidget {
       child: IgnorePointer(
         child: Container(
           key: const Key('home-rank-medallion'),
-          width: 68,
-          height: 68,
+          width: 52,
+          height: 52,
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -2034,10 +1543,10 @@ class _RankMedallion extends StatelessWidget {
                   : AppColors.surfaceContainer,
             ),
             child: SizedBox.square(
-              dimension: 68,
+              dimension: 52,
               child: Center(
                 child: SizedBox.square(
-                  dimension: 30,
+                  dimension: 24,
                   child: CustomPaint(
                     painter: _IslamicHeroPatternPainter(
                       color: light ? AppColors.primary : tier.inkPrimary,
@@ -2097,7 +1606,7 @@ class _IslamicHeroPatternPainter extends CustomPainter {
       paint.color = color.withValues(alpha: opacity);
       canvas.drawPath(
         star(
-          Offset(size.width / 2, size.height / 2 - 4),
+          Offset(size.width / 2, size.height / 2),
           size.shortestSide / 2,
         ),
         paint,
@@ -2275,9 +1784,8 @@ class _BonusQuestState extends State<_BonusQuest> {
                     ),
                     Text(
                       sub,
-                      style: AppText.bodyMd().copyWith(
+                      style: AppText.bodySm().copyWith(
                         color: AppColors.onSurfaceVariant,
-                        fontSize: 11,
                       ),
                     ),
                   ],

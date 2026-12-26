@@ -52,7 +52,6 @@ void main() {
     // Judul section sudah lama dari ARB; ini kontrol bahwa locale-nya aktif.
     expect(find.text('DAILY QUEST'), findsOneWidget);
     expect(find.text('QUEST HARIAN'), findsNothing);
-    expect(find.text('OBLIGATORY QUEST'), findsWidgets);
 
     // Desc quest = yang baru dilokalisasi. Kalau salah satu call site lupa
     // diubah, teks Indonesia aslinya masih muncul di tree.

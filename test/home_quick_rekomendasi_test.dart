@@ -2,7 +2,7 @@
 //
 // Yang dijaga: tile-nya ADA, labelnya dari ARB (bukan hardcode), dan
 // menekannya membuka halaman Ayat Rekomendasi. Selain itu, keberadaan tile
-// ke-8 tidak boleh merusak kisi 3 kolom: Home sempat punya bug tile baris 2
+// ke-8 tidak boleh merusak kisi: Home sempat punya bug tile baris 2
 // melar (115px vs 111px) + lubang 114px saat baris terakhir dirakit manual.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,8 +59,7 @@ void main() {
   });
 
   testWidgets('semua tile dalam satu baris lebarnya sama', (tester) async {
-    // 8 tile = 3 baris: 3 + 3 + 2. Baris terakhir yang tidak penuh harus tetap
-    // 1/3 kolom (slot kosong), bukan melar mengisi sisa.
+    // 8 tile = 2 baris x 4 kolom.
     await _pump(tester);
     final l10n = AppL10n.of(tester.element(find.byType(HomeTab)));
     final labels = [

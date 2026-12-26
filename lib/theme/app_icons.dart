@@ -111,6 +111,7 @@ class AppIcons {
   static const photoLibrary = IconData(0xe836, fontFamily: 'Phosphor');
   static const play = IconData(0xe3d0, fontFamily: 'PhosphorFill');
   static const playCircleOutline = IconData(0xe3d2, fontFamily: 'Phosphor');
+  static const plus = IconData(0xe3d4, fontFamily: 'Phosphor');
   static const powerSettingsNew = IconData(0xe3da, fontFamily: 'Phosphor');
   static const psychology = IconData(0xe74e, fontFamily: 'Phosphor');
   static const quiz = IconData(0xe3e8, fontFamily: 'Phosphor');

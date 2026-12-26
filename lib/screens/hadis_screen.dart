@@ -293,9 +293,8 @@ class _HadisScreenState extends State<HadisScreen> {
                 ),
                 child: Text(
                   _l10n.hdSearchFound('$_searchTotal'),
-                  style: AppText.labelCaps().copyWith(
+                  style: AppText.labelCapsSm().copyWith(
                     color: AppColors.onSurfaceVariant,
-                    fontSize: 10,
                   ),
                 ),
               ),
@@ -385,9 +384,8 @@ class _HadisScreenState extends State<HadisScreen> {
             const SizedBox(width: 6),
             Text(
               _l10n.hdRandom,
-              style: AppText.labelCaps().copyWith(
+              style: AppText.labelCapsSm().copyWith(
                 color: AppColors.primary,
-                fontSize: 11,
               ),
             ),
           ],
@@ -490,9 +488,8 @@ class _HadisScreenState extends State<HadisScreen> {
                         const Spacer(),
                         Text(
                           _l10n.hdNumber('${item.id}'),
-                          style: AppText.labelCaps().copyWith(
+                          style: AppText.labelCapsSm().copyWith(
                             color: AppColors.onSurfaceVariant,
-                            fontSize: 10,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
@@ -559,9 +556,8 @@ class _HadisScreenState extends State<HadisScreen> {
       ),
       child: Text(
         grade,
-        style: AppText.labelCaps().copyWith(
+        style: AppText.labelCapsSm().copyWith(
           color: sahih ? AppColors.primary : AppColors.tertiary,
-          fontSize: 11,
         ),
       ),
     );
@@ -760,9 +756,8 @@ class _HadisDetailScreenState extends State<HadisDetailScreen> {
       ),
       child: Text(
         grade,
-        style: AppText.labelCaps().copyWith(
+        style: AppText.labelCapsSm().copyWith(
           color: sahih ? AppColors.primary : AppColors.tertiary,
-          fontSize: 11,
         ),
       ),
     );

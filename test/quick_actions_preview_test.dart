@@ -34,7 +34,7 @@ Future<void> _shot(WidgetTester tester, String path) async {
   await tester.scrollUntilVisible(find.text('AKSES CEPAT'), 200);
   await tester.pump();
 
-  // Potret blok Akses Cepat: Column terdekat yang memuat header + FlatCard.
+  // Potret blok Akses Cepat: Column terdekat yang memuat header + kisi.
   final block = find.ancestor(
     of: find.text('AKSES CEPAT'),
     matching: find.byType(Column),

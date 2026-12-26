@@ -128,9 +128,8 @@ class _HariPentingScreenState extends State<HariPentingScreen> {
                   Text(
                     DateFormat('MMM', Localizations.localeOf(context).toString())
                         .format(d.gDate!),
-                    style: AppText.bodyMd().copyWith(
+                    style: AppText.bodySm().copyWith(
                       color: AppColors.onSurfaceVariant,
-                      fontSize: 10,
                     ),
                   ),
                 ],
@@ -154,9 +153,8 @@ class _HariPentingScreenState extends State<HariPentingScreen> {
                   const SizedBox(height: 2),
                   Text(
                     d.hijriLabel(l10n),
-                    style: AppText.bodyMd().copyWith(
+                    style: AppText.bodySm().copyWith(
                       color: AppColors.onSurfaceVariant,
-                      fontSize: 11,
                     ),
                   ),
                 ],
@@ -171,10 +169,9 @@ class _HariPentingScreenState extends State<HariPentingScreen> {
               ),
               child: Text(
                 d.statusText(l10n),
-                style: AppText.bodyMd().copyWith(
+                style: AppText.bodySm().copyWith(
                   color: badgeColor,
                   fontWeight: FontWeight.w600,
-                  fontSize: 11,
                 ),
               ),
             ),

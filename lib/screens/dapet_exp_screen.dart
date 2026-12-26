@@ -184,9 +184,8 @@ class DapetExpScreen extends StatelessWidget {
           ),
           Text(
             label,
-            style: AppText.labelCaps().copyWith(
+            style: AppText.labelCapsSm().copyWith(
               color: AppColors.onSurfaceVariant,
-              fontSize: 10,
             ),
           ),
         ],

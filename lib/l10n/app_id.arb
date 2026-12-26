@@ -67,16 +67,6 @@
       }
     }
   },
-  "@homeChestMetaProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "@homeLevelUpSource": {
     "placeholders": {
       "prayer": {
@@ -530,8 +520,6 @@
   "homeBonusPlainSub": "tanpa bonus XP",
   "homeBonusQuestSunnah": "BONUS QUEST · SUNNAH",
   "homeChestLocked": "Selesaikan 5 wajib",
-  "homeChestMetaOpened": "DIBUKA",
-  "homeChestMetaProgress": "{done}/{total} WAJIB",
   "homeChestOpenedLabel": "CHEST DIBUKA",
   "homeChestOpenedSub": "Besok lagi ya kak! 🌙",
   "homeChestReadyLabel": "REWARD SIAP!",
@@ -568,8 +556,6 @@
   "homeRevealReward": "REWARD DIDAPAT!",
   "homeRevealShield": "FREEZE SHIELD!",
   "homeRevealShieldBody": "Streak aman 1 hari saat lupa sholat. Total: {count} ❄️",
-  "homeRingWajib": "WAJIB",
-  "homeRitualToday": "IBADAH HARI INI",
   "homeSideDone": "Selesai hari ini ✓",
   "homeSideDzikir": "Dzikir 100x",
   "homeSideDzikirSub": "{count}/{target} dzikir",
@@ -590,7 +576,6 @@
   "homeSunnahHintQobliyahSubuh": "Qobliyah Subuh waktunya sama dengan sholat Subuh (dari Subuh sampai Terbit).",
   "homeSunnahHintTahajjud": "Tahajjud waktu setelah Isya sampai sebelum Imsak.",
   "homeUnitDays": "hari",
-  "homeWajibQuest": "WAJIB QUEST",
   "homeXpToNextRank": "XP TO NEXT RANK",
   "localeEnglish": "English",
   "localeIndonesian": "Bahasa Indonesia",
@@ -1795,12 +1780,8 @@
       }
     }
   },
-  "homeCapsSunnah": "SUNNAH",
-  "homeCapsLocked": "LOCKED",
   "homeCapsDone": "DONE",
   "homeCapsClaim": "CLAIM",
-  "homeLabelMenujuWaktu": "MENUJU WAKTU",
-  "homeLabelSunnahDhuha": "SUNNAH DHUHA",
   "naikCapsProgressLevel": "PROGRESS LEVEL",
   "doaEmpty": "Kosong",
   "doaSectionTranslit": "Transliterasi",
@@ -2011,5 +1992,33 @@
   "situasiStageBertahan": "Buat bertahan",
   "situasiStageRezekiBaik": "Kebaikan yang datang",
   "situasiStageTenang": "Hati yang tenang",
-  "situasiChooseCount": "{count} pilihan"
+  "situasiChooseCount": "{count} pilihan",
+  "homeStageLog": "Catat {prayer} · +{xp} XP",
+  "@homeStageLog": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStageAllDone": "5 dari 5 selesai",
+  "homeStageOpenChest": "Buka peti harian",
+  "homeDotDone": "sudah dicatat",
+  "homeDotNow": "waktunya sekarang, belum dicatat",
+  "homeDotMissed": "belum dicatat",
+  "homeDotLocked": "belum masuk waktu",
+  "homeUnlogTitle": "Hapus catatan {prayer}?",
+  "@homeUnlogTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUnlogBody": "XP dari sholat ini ikut dikurangi.",
+  "homeUnlogConfirm": "Hapus",
+  "homeLoadFailed": "Data Home gagal dimuat."
 }

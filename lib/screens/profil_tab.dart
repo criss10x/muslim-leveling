@@ -1251,9 +1251,8 @@ class _ProfilTabState extends State<ProfilTab> {
                                   rankTitle,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppText.labelCaps().copyWith(
+                                  style: AppText.labelCapsSm().copyWith(
                                     color: AppColors.secondaryFixed,
-                                    fontSize: 10,
                                   ),
                                 ),
                               ),
@@ -1263,9 +1262,8 @@ class _ProfilTabState extends State<ProfilTab> {
                                   equippedTitle,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppText.labelCaps().copyWith(
+                                  style: AppText.labelCapsSm().copyWith(
                                     color: AppColors.tertiary,
-                                    fontSize: 10,
                                   ),
                                 ),
                               ],
@@ -1319,9 +1317,8 @@ class _ProfilTabState extends State<ProfilTab> {
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.labelCaps().copyWith(
+                              style: AppText.labelCapsSm().copyWith(
                                 color: AppColors.onSurfaceVariant,
-                                fontSize: 10,
                               ),
                             ),
                           ),
@@ -1443,9 +1440,8 @@ class _ProfilTabState extends State<ProfilTab> {
           Expanded(
             child: Text(
               AppL10n.of(context).profilBackupActive,
-              style: AppText.labelCaps().copyWith(
+              style: AppText.labelCapsSm().copyWith(
                 color: AppColors.primary,
-                fontSize: 10,
               ),
             ),
           ),
@@ -1453,9 +1449,8 @@ class _ProfilTabState extends State<ProfilTab> {
             onTap: _handleLogout,
             child: Text(
               AppL10n.of(context).commonLogout,
-              style: AppText.labelCaps().copyWith(
+              style: AppText.labelCapsSm().copyWith(
                 color: AppColors.error,
-                fontSize: 10,
               ),
             ),
           ),
@@ -1806,9 +1801,8 @@ class _ProfilTabState extends State<ProfilTab> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: AppText.labelCaps().copyWith(
+            style: AppText.labelCapsSm().copyWith(
               color: AppColors.onSurfaceVariant,
-              fontSize: 10,
             ),
           ),
         ],
@@ -2121,22 +2115,24 @@ Widget _stats() {
                             : AppColors.secondaryFixed)
                     : AppColors.onSurfaceVariant;
 
-                return Column(
+                return Expanded(
+                  child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // label + status dot (P0)
-                    Row(
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis, // P3
-                          style: AppText.labelCaps().copyWith(
+                          style: AppText.labelCapsSm().copyWith(
                             color: active
                                 ? AppColors.onSurface
                                 : AppColors.onSurfaceVariant,
-                            fontSize: 10,
                           ),
                         ),
                         if (loggedToday) ...[
@@ -2151,6 +2147,7 @@ Widget _stats() {
                           ),
                         ],
                       ],
+                    ),
                     ),
                     const SizedBox(height: 6),
                     Row(
@@ -2170,7 +2167,9 @@ Widget _stats() {
                       ],
                     ),
                     // P0: tampilkan best + freeze di micro-line
-                    Text(
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
                       haidMode
                           ? AppL10n.of(context).profilStreakFreeze
                           : (best > 0
@@ -2178,25 +2177,24 @@ Widget _stats() {
                                     '${freezeOk ? ' · ❄' : ''}'
                               : ''),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.bodyMd().copyWith(
+                      style: AppText.bodySm().copyWith(
                         color: AppColors.onSurfaceVariant,
-                        fontSize: 9,
                         height: 1.1,
                       ),
+                    ),
                     ),
                     // P2: unit 'hari' di belakang count, 10pt dim
                     Text(
                       AppL10n.of(context).profilUnitDays,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.bodyMd().copyWith(
+                      style: AppText.bodySm().copyWith(
                         color: AppColors.onSurfaceVariant,
-                        fontSize: 9,
                         height: 1.1,
                       ),
                     ),
                   ],
+                  ),
                 );
               }).toList(),
             ),

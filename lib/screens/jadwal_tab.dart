@@ -257,9 +257,8 @@ class _JadwalTabState extends State<JadwalTab> {
           const SizedBox(height: AppSpacing.xs),
           Text(
             _cityName,
-            style: AppText.labelCaps().copyWith(
+            style: AppText.labelCapsSm().copyWith(
               color: AppColors.onSurfaceVariant,
-              fontSize: 11,
             ),
           ),
         ],
@@ -294,9 +293,8 @@ class _JadwalTabState extends State<JadwalTab> {
             Flexible(
               child: Text(
                 label,
-                style: AppText.labelCaps().copyWith(
+                style: AppText.labelCapsSm().copyWith(
                   color: AppColors.onSurface,
-                  fontSize: 11,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -449,12 +447,12 @@ class _JadwalTabState extends State<JadwalTab> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.secondaryFixed.withValues(
+                          color: AppColors.tertiary.withValues(
                             alpha: 0.12,
                           ),
                           borderRadius: BorderRadius.circular(AppRadius.pill),
                           border: Border.all(
-                            color: AppColors.secondaryFixed.withValues(
+                            color: AppColors.tertiary.withValues(
                               alpha: 0.35,
                             ),
                           ),
@@ -464,13 +462,13 @@ class _JadwalTabState extends State<JadwalTab> {
                             Icon(
                               AppIcons.timer,
                               size: 14,
-                              color: AppColors.secondaryFixed,
+                              color: AppColors.tertiary,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               next.countdown,
                               style: AppText.labelCaps().copyWith(
-                                color: AppColors.secondaryFixed,
+                                color: AppColors.tertiary,
                               ),
                             ),
                           ],
@@ -672,17 +670,17 @@ class _JadwalTabState extends State<JadwalTab> {
                 if (isNext)
                   Text(
                     AppL10n.of(context).homeNext,
-                    style: AppText.labelCaps().copyWith(
+                    style: AppText.labelCapsSm().copyWith(
                       color: AppColors.tertiary,
-                      fontSize: 9,
+                      letterSpacing: 0,
                     ),
                   )
                 else if (isLogged)
                   Text(
                     AppL10n.of(context).jdAlreadyLogged,
-                    style: AppText.labelCaps().copyWith(
+                    style: AppText.labelCapsSm().copyWith(
                       color: AppColors.primary.withValues(alpha: 0.7),
-                      fontSize: 9,
+                      letterSpacing: 0,
                     ),
                   ),
               ],
@@ -690,10 +688,7 @@ class _JadwalTabState extends State<JadwalTab> {
           ),
           Text(
             time,
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+            style: AppText.mono(18).copyWith(
               color: isNext ? AppColors.tertiary : AppColors.onSurface,
             ),
           ),
@@ -756,9 +751,8 @@ class _JadwalTabState extends State<JadwalTab> {
     final l10n = AppL10n.of(context);
     return Text(
       _abroad ? l10n.jdFootnoteAbroad(_cityName) : l10n.jdFootnote(_cityName),
-      style: AppText.bodyMd().copyWith(
+      style: AppText.bodySm().copyWith(
         color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
-        fontSize: 11,
         height: 1.5,
       ),
     );

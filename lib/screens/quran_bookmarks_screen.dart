@@ -115,8 +115,8 @@ class _QuranBookmarksScreenState extends State<QuranBookmarksScreen> {
                                 surah == null
                                     ? AppL10n.of(context).qbSurahName(b.surah)
                                     : '${surah.nameLatin} : ${b.ayah}',
-                                style: AppText.labelCaps().copyWith(
-                                    color: AppColors.primary, fontSize: 11),
+                                style: AppText.labelCapsSm().copyWith(
+                                    color: AppColors.primary),
                               ),
                             ),
                             IconButton(

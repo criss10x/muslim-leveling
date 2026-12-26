@@ -148,9 +148,9 @@ class TierLegend extends StatelessWidget {
           ],
           Text(
             hasDivision ? l10n.profilRankDivision : l10n.profilRankNoDivision,
-            style: AppText.labelCaps().copyWith(
+            style: AppText.labelCapsSm().copyWith(
               color: AppColors.onSurfaceVariant,
-              fontSize: 9,
+              letterSpacing: 0,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -159,9 +159,8 @@ class TierLegend extends StatelessWidget {
             child: Text(
               l10n.profilRankFromLevel(start),
               textAlign: TextAlign.right,
-              style: AppText.labelCaps().copyWith(
+              style: AppText.labelCapsSm().copyWith(
                 color: AppColors.onSurfaceVariant,
-                fontSize: 10,
               ),
             ),
           ),
@@ -180,9 +179,9 @@ class TierLegend extends StatelessWidget {
       ),
       child: Text(
         l10n.profilRankNow,
-        style: AppText.labelCaps().copyWith(
+        style: AppText.labelCapsSm().copyWith(
           color: AppColors.primary,
-          fontSize: 9,
+          letterSpacing: 0,
         ),
       ),
     );

@@ -1510,18 +1510,6 @@ abstract class AppL10n {
   /// **'Selesaikan 5 wajib'**
   String get homeChestLocked;
 
-  /// No description provided for @homeChestMetaOpened.
-  ///
-  /// In id, this message translates to:
-  /// **'DIBUKA'**
-  String get homeChestMetaOpened;
-
-  /// No description provided for @homeChestMetaProgress.
-  ///
-  /// In id, this message translates to:
-  /// **'{done}/{total} WAJIB'**
-  String homeChestMetaProgress(int done, int total);
-
   /// No description provided for @homeChestOpenedLabel.
   ///
   /// In id, this message translates to:
@@ -1738,18 +1726,6 @@ abstract class AppL10n {
   /// **'Streak aman 1 hari saat lupa sholat. Total: {count} ❄️'**
   String homeRevealShieldBody(int count);
 
-  /// No description provided for @homeRingWajib.
-  ///
-  /// In id, this message translates to:
-  /// **'WAJIB'**
-  String get homeRingWajib;
-
-  /// No description provided for @homeRitualToday.
-  ///
-  /// In id, this message translates to:
-  /// **'IBADAH HARI INI'**
-  String get homeRitualToday;
-
   /// No description provided for @homeSideDone.
   ///
   /// In id, this message translates to:
@@ -1869,12 +1845,6 @@ abstract class AppL10n {
   /// In id, this message translates to:
   /// **'hari'**
   String get homeUnitDays;
-
-  /// No description provided for @homeWajibQuest.
-  ///
-  /// In id, this message translates to:
-  /// **'WAJIB QUEST'**
-  String get homeWajibQuest;
 
   /// No description provided for @homeXpToNextRank.
   ///
@@ -6148,18 +6118,6 @@ abstract class AppL10n {
   /// **'Assalamualaikum, {name}'**
   String homeGreeting(String name);
 
-  /// No description provided for @homeCapsSunnah.
-  ///
-  /// In id, this message translates to:
-  /// **'SUNNAH'**
-  String get homeCapsSunnah;
-
-  /// No description provided for @homeCapsLocked.
-  ///
-  /// In id, this message translates to:
-  /// **'LOCKED'**
-  String get homeCapsLocked;
-
   /// No description provided for @homeCapsDone.
   ///
   /// In id, this message translates to:
@@ -6171,18 +6129,6 @@ abstract class AppL10n {
   /// In id, this message translates to:
   /// **'CLAIM'**
   String get homeCapsClaim;
-
-  /// No description provided for @homeLabelMenujuWaktu.
-  ///
-  /// In id, this message translates to:
-  /// **'MENUJU WAKTU'**
-  String get homeLabelMenujuWaktu;
-
-  /// No description provided for @homeLabelSunnahDhuha.
-  ///
-  /// In id, this message translates to:
-  /// **'SUNNAH DHUHA'**
-  String get homeLabelSunnahDhuha;
 
   /// No description provided for @naikCapsProgressLevel.
   ///
@@ -7239,6 +7185,72 @@ abstract class AppL10n {
   /// In id, this message translates to:
   /// **'{count} pilihan'**
   String situasiChooseCount(Object count);
+
+  /// No description provided for @homeStageLog.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat {prayer} · +{xp} XP'**
+  String homeStageLog(String prayer, int xp);
+
+  /// No description provided for @homeStageAllDone.
+  ///
+  /// In id, this message translates to:
+  /// **'5 dari 5 selesai'**
+  String get homeStageAllDone;
+
+  /// No description provided for @homeStageOpenChest.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka peti harian'**
+  String get homeStageOpenChest;
+
+  /// No description provided for @homeDotDone.
+  ///
+  /// In id, this message translates to:
+  /// **'sudah dicatat'**
+  String get homeDotDone;
+
+  /// No description provided for @homeDotNow.
+  ///
+  /// In id, this message translates to:
+  /// **'waktunya sekarang, belum dicatat'**
+  String get homeDotNow;
+
+  /// No description provided for @homeDotMissed.
+  ///
+  /// In id, this message translates to:
+  /// **'belum dicatat'**
+  String get homeDotMissed;
+
+  /// No description provided for @homeDotLocked.
+  ///
+  /// In id, this message translates to:
+  /// **'belum masuk waktu'**
+  String get homeDotLocked;
+
+  /// No description provided for @homeUnlogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus catatan {prayer}?'**
+  String homeUnlogTitle(String prayer);
+
+  /// No description provided for @homeUnlogBody.
+  ///
+  /// In id, this message translates to:
+  /// **'XP dari sholat ini ikut dikurangi.'**
+  String get homeUnlogBody;
+
+  /// No description provided for @homeUnlogConfirm.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get homeUnlogConfirm;
+
+  /// No description provided for @homeLoadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Data Home gagal dimuat.'**
+  String get homeLoadFailed;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

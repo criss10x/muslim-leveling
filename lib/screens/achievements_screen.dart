@@ -194,8 +194,8 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppText.labelCaps().copyWith(
-                fontSize: 9,
+              style: AppText.labelCapsSm().copyWith(
+                letterSpacing: 0,
                 color: unlocked
                     ? accent
                     : AppColors.onSurfaceVariant.withValues(alpha: 0.6),

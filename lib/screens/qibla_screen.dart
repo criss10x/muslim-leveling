@@ -363,9 +363,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: AppText.bodyMd().copyWith(
+                      style: AppText.bodySm().copyWith(
                         color: AppColors.onSurfaceVariant,
-                        fontSize: 10,
                         height: 1.5,
                       ),
                     ),
@@ -405,8 +404,8 @@ class _QiblaScreenState extends State<QiblaScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(_l10n.qiblaCompassLabel,
-                    style: AppText.labelCaps()
-                        .copyWith(color: AppColors.primary, fontSize: 10)),
+                    style: AppText.labelCapsSm()
+                        .copyWith(color: AppColors.primary)),
                 const SizedBox(height: 2),
                 Text(_l10n.qiblaTitle, style: AppText.displayHero(24)),
                 Text(
@@ -414,9 +413,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                     widget.cityName, _distance.toStringAsFixed(0)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.bodyMd().copyWith(
+                  style: AppText.bodySm().copyWith(
                     color: AppColors.onSurfaceVariant,
-                    fontSize: 11,
                   ),
                 ),
               ],
@@ -595,18 +593,16 @@ class _QiblaScreenState extends State<QiblaScreen>
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     l10n.qiblaNorthDegrees('${_qiblaBearing.toInt()}'),
-                    style: AppText.displayHero(36).copyWith(
+                    style: AppText.mono(36).copyWith(
                       color: AppColors.tertiary,
-                      fontFamily: 'monospace',
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     l10n.qiblaTurnInstruction('${_qiblaBearing.toInt()}'),
                     textAlign: TextAlign.center,
-                    style: AppText.bodyMd().copyWith(
+                    style: AppText.bodySm().copyWith(
                         color: AppColors.onSurfaceVariant,
-                        fontSize: 11,
                         height: 1.5),
                   ),
                 ],
@@ -674,8 +670,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                 ),
                 Text(
                   l10n.qiblaOffset(_relativeAngle.abs().toStringAsFixed(1)),
-                  style: AppText.bodyMd().copyWith(
-                      color: AppColors.onSurfaceVariant, fontSize: 11),
+                  style: AppText.bodySm().copyWith(
+                      color: AppColors.onSurfaceVariant),
                 ),
               ],
             ),
@@ -695,13 +691,12 @@ class _QiblaScreenState extends State<QiblaScreen>
           child: Column(
             children: [
               Text(label,
-                  style: AppText.labelCaps().copyWith(
-                      color: AppColors.onSurfaceVariant, fontSize: 10)),
+                  style: AppText.labelCapsSm().copyWith(
+                      color: AppColors.onSurfaceVariant)),
               const SizedBox(height: 2),
               Text(
                 value,
-                style: AppText.displayHero(20)
-                    .copyWith(color: color, fontFamily: 'monospace'),
+                style: AppText.mono(20).copyWith(color: color),
               ),
             ],
           ),

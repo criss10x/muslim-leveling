@@ -193,9 +193,8 @@ class _BelajarTabState extends State<BelajarTab> {
                   Text(cat.icon, style: const TextStyle(fontSize: 16)),
                   const SizedBox(width: 6),
                   Text(cat.labelFor(l10n),
-                      style: AppText.labelCaps().copyWith(
-                          color: selected ? AppColors.primary : AppColors.onSurfaceVariant,
-                          fontSize: 11)),
+                      style: AppText.labelCapsSm().copyWith(
+                          color: selected ? AppColors.primary : AppColors.onSurfaceVariant)),
                 ],
               ),
             ),
@@ -281,27 +280,27 @@ class _BelajarTabState extends State<BelajarTab> {
                                 ? AppColors.onSurfaceVariant
                                 : AppColors.onBackground)),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Icon(AppIcons.schedule, size: 12, color: AppColors.onSurfaceVariant),
                         const SizedBox(width: 4),
                         Text(AppL10n.of(context).btMinutes(mod.estimatedMinutes),
-                            style: AppText.labelCaps().copyWith(
-                                color: AppColors.onSurfaceVariant, fontSize: 10)),
+                            style: AppText.labelCapsSm().copyWith(
+                                color: AppColors.onSurfaceVariant)),
                         const SizedBox(width: AppSpacing.sm),
                         Icon(AppIcons.stars, size: 12, color: AppColors.secondaryFixed),
                         const SizedBox(width: 4),
                         Text(xpClaimed ? '✓ +${mod.xpReward} XP' : '+${mod.xpReward} XP',
-                            style: AppText.labelCaps().copyWith(
+                            style: AppText.labelCapsSm().copyWith(
                                 color: xpClaimed
                                     ? AppColors.onSurfaceVariant
-                                    : AppColors.secondaryFixed,
-                                fontSize: 10)),
+                                    : AppColors.secondaryFixed)),
                         if (completed) ...[
                           const SizedBox(width: AppSpacing.sm),
                           Text(AppL10n.of(context).btQuizScore(quizScore),
-                              style: AppText.labelCaps().copyWith(
-                                  color: AppColors.primary, fontSize: 10)),
+                              style: AppText.labelCapsSm().copyWith(
+                                  color: AppColors.primary)),
                         ],
                       ],
                     ),

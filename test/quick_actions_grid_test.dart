@@ -40,7 +40,7 @@ void main() {
     // Tile = PressableScale yang memuat chip ikon + label. Ambil rect-nya.
     final boxes = find
         .descendant(
-          of: find.byType(FlatCard),
+          of: find.byKey(const Key('home-quick-grid')),
           matching: find.byType(PressableScale),
         )
         .evaluate()
@@ -71,7 +71,8 @@ void main() {
       reason: 'tinggi tile harus SERAGAM, dapat: '
           '${boxes.map((s) => s.height.toStringAsFixed(1)).toList()}',
     );
-    expect(widths.first, greaterThan(100));
+    // Kisi 4 kolom selebar layar dikurangi margin 16 kiri-kanan.
+    expect(widths.first, closeTo((412 - 32) / 4, 0.5));
     expect(heights.first, greaterThan(60));
   });
 }

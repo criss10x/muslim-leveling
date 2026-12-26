@@ -169,7 +169,6 @@ class _PrayerHeatmapState extends State<PrayerHeatmap> {
         '$day',
         style: AppText.labelCapsSm().copyWith(
           color: _dayColor(count),
-          fontSize: 10,
         ),
       ),
     );

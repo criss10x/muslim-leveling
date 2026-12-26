@@ -752,14 +752,6 @@ class AppL10nId extends AppL10n {
   String get homeChestLocked => 'Selesaikan 5 wajib';
 
   @override
-  String get homeChestMetaOpened => 'DIBUKA';
-
-  @override
-  String homeChestMetaProgress(int done, int total) {
-    return '$done/$total WAJIB';
-  }
-
-  @override
   String get homeChestOpenedLabel => 'CHEST DIBUKA';
 
   @override
@@ -884,12 +876,6 @@ class AppL10nId extends AppL10n {
   }
 
   @override
-  String get homeRingWajib => 'WAJIB';
-
-  @override
-  String get homeRitualToday => 'IBADAH HARI INI';
-
-  @override
   String get homeSideDone => 'Selesai hari ini ✓';
 
   @override
@@ -962,9 +948,6 @@ class AppL10nId extends AppL10n {
 
   @override
   String get homeUnitDays => 'hari';
-
-  @override
-  String get homeWajibQuest => 'WAJIB QUEST';
 
   @override
   String get homeXpToNextRank => 'XP TO NEXT RANK';
@@ -3411,22 +3394,10 @@ class AppL10nId extends AppL10n {
   }
 
   @override
-  String get homeCapsSunnah => 'SUNNAH';
-
-  @override
-  String get homeCapsLocked => 'LOCKED';
-
-  @override
   String get homeCapsDone => 'DONE';
 
   @override
   String get homeCapsClaim => 'CLAIM';
-
-  @override
-  String get homeLabelMenujuWaktu => 'MENUJU WAKTU';
-
-  @override
-  String get homeLabelSunnahDhuha => 'SUNNAH DHUHA';
 
   @override
   String get naikCapsProgressLevel => 'PROGRESS LEVEL';
@@ -3978,4 +3949,41 @@ class AppL10nId extends AppL10n {
   String situasiChooseCount(Object count) {
     return '$count pilihan';
   }
+
+  @override
+  String homeStageLog(String prayer, int xp) {
+    return 'Catat $prayer · +$xp XP';
+  }
+
+  @override
+  String get homeStageAllDone => '5 dari 5 selesai';
+
+  @override
+  String get homeStageOpenChest => 'Buka peti harian';
+
+  @override
+  String get homeDotDone => 'sudah dicatat';
+
+  @override
+  String get homeDotNow => 'waktunya sekarang, belum dicatat';
+
+  @override
+  String get homeDotMissed => 'belum dicatat';
+
+  @override
+  String get homeDotLocked => 'belum masuk waktu';
+
+  @override
+  String homeUnlogTitle(String prayer) {
+    return 'Hapus catatan $prayer?';
+  }
+
+  @override
+  String get homeUnlogBody => 'XP dari sholat ini ikut dikurangi.';
+
+  @override
+  String get homeUnlogConfirm => 'Hapus';
+
+  @override
+  String get homeLoadFailed => 'Data Home gagal dimuat.';
 }

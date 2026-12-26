@@ -106,10 +106,8 @@ void main() {
       expect(medallionDecoration.boxShadow, isNull);
       expect(medallionInnerDecoration.color, AppColors.primaryContainer);
       expect(medallionStarPainter.color, AppColors.primary);
-      // Eyebrow hero sekarang SAPAAN, bukan label rank generik. Dijaga arah
-      // sebaliknya supaya 'CURRENT RANK' tidak diam-diam kembali.
       expect(find.text('CURRENT RANK'), findsNothing,
-          reason: 'eyebrow hero = sapaan Assalamualaikum, bukan label rank');
+          reason: 'judul rank sudah jelas tanpa label generik');
       expect(tester.takeException(), isNull);
     },
   );
@@ -205,7 +203,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Home hero ellipsizes a long stored nickname di sapaan', (
+  testWidgets('sapaan panggung memotong nama panjang dengan ellipsis', (
     tester,
   ) async {
     const nickname = 'Abdurrahman Fatah Wijaya';
@@ -218,9 +216,8 @@ void main() {
 
     await pumpHero(tester, preset: AppThemePreset.lightEmerald);
 
-    // Baris '{nama} • Lv N' DIPINDAH ke sapaan, jadi target ellipsis pindah.
-    // Diukur: "ASSALAMUALAIKUM, " 141,6px + nama 24 char = 343,2px vs budget
-    // @360 sebaris kartu 312px -> harus ter-ellipsis, bukan overflow.
+    // Sapaan berbagi baris dengan streak, jadi nama panjang harus ter-ellipsis,
+    // bukan overflow.
     final greeting = tester.widget<Text>(
       find.text('Assalamualaikum, $nickname'),
     );

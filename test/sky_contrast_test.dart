@@ -99,6 +99,11 @@ void main() {
             stop,
             4.5,
           );
+          // Panggung Home menulis langsung di langit tanpa kartu: waktu (sian)
+          // dan streak (emas) = teks, lingkaran titik sholat = grafis 3:1.
+          check('$where(raw)', 'tertiary', AppColors.tertiary, stop, 4.5);
+          check('$where(raw)', 'goldInk', AppColors.goldInk, stop, 4.5);
+          check('$where(raw)', 'primary', AppColors.primary, stop, 3.0);
         });
       }
 

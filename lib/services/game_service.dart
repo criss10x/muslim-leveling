@@ -809,17 +809,6 @@ class GameService {
   static int minDiff(String a, String b) => (_toMin(a) - _toMin(b)).abs();
   static bool isBefore(String a, String b) => _toMin(a) < _toMin(b);
   static bool isAfter(String a, String b) => _toMin(a) > _toMin(b);
-  static bool _isBetween(String now, String start, String end) {
-    final n = _toMin(now), s = _toMin(start), e = _toMin(end);
-    return n >= s && n < e;
-  }
-
-  static bool _isBetweenWrap(String now, String start, String end) {
-    final n = _toMin(now), s = _toMin(start), e = _toMin(end);
-    if (s <= e) return n >= s && n < e;
-    return n >= s || n < e;
-  }
-
   static String addMin(String t, int m) {
     final total = ((_toMin(t) + m) % 1440 + 1440) % 1440;
     return '${(total ~/ 60).toString().padLeft(2, '0')}:${(total % 60).toString().padLeft(2, '0')}';
@@ -829,6 +818,11 @@ class GameService {
   static String? _testNowOverride;
   static void setTestNow(String? hhmm) => _testNowOverride = hhmm;
   static void clearTestNow() => _testNowOverride = null;
+
+  /// Hari ibadah ini Jumat? Ikut batas 03:00, sama dengan streak Jumat.
+  static bool get isFridayToday => _testFridayOverride ?? _isFriday(todayStr());
+  static bool? _testFridayOverride;
+  static void setTestFriday(bool? v) => _testFridayOverride = v;
 
   static String nowHHmm() {
     if (_testNowOverride != null) return _testNowOverride!;
@@ -909,6 +903,16 @@ class GameService {
   static const timelyBonusXp = 15; // tepat waktu (≤30 menit)
   static const jamaahBonusXp = 30; // berjamaah
 
+  /// XP dasar sholat wajib. Satu sumber untuk logPrayer, unlogPrayer, dan
+  /// label tombol Home, supaya angka di layar tidak bisa beda dari yang diberi.
+  static const wajibXp = <String, int>{
+    'subuh': 30,
+    'dzuhur': 20,
+    'ashar': 20,
+    'maghrib': 25,
+    'isya': 25,
+  };
+
   /// XP sunnung claim TELAT (lewat jendela waktu) — lebih kecil dari on-time
   /// (15) supaya hadiah on-time selalu lebih baik; unlogPrayer baca flag
   /// `catchUp` di PrayerLog supaya xpLost sesuai.
@@ -918,13 +922,14 @@ class GameService {
   static bool _testSkipTimeWindow = false;
   static void setTestSkipTimeWindow(bool skip) => _testSkipTimeWindow = skip;
 
-  static bool isPrayerWindowOpen(String prayer, Timings t) {
+  /// [at] = jam 'HH:mm' yang diperiksa; default jam sekarang.
+  static bool isPrayerWindowOpen(String prayer, Timings t, {String? at}) {
     if (_testSkipTimeWindow) return true;
-    final now = nowHHmm();
+    final now = at ?? nowHHmm();
     // ponytail: jam 00:00–02:59 masih dihitung hari kemarin (dailyDateKey) —
     // bandingkan jam secara siklikal: terkunci di [03:00, adzan), terbuka
     // dari adzan sampai <03:00.
-    final adzan = _adzanFor(prayer, t);
+    final adzan = adzanFor(prayer, t);
     if (adzan.isEmpty || _inLockedSiklik(now, adzan)) return false;
     return true;
   }
@@ -938,7 +943,7 @@ class GameService {
 
   /// Alasan quest wajib terkunci — dipakai untuk toast di UI.
   static String wajibLockHint(String prayer, Timings t, AppL10n l10n) {
-    final adzan = _adzanFor(prayer, t);
+    final adzan = adzanFor(prayer, t);
     final name = switch (prayer) {
       'subuh' => l10n.prayerSubuh,
       'dzuhur' => l10n.prayerDzuhur,
@@ -954,21 +959,6 @@ class GameService {
     // setelah adzan lewat, satu-satunya alasan terkunci adalah udah pernah
     // di luar jendela hari — teksnya sama dengan wajib lain.
     return l10n.homeLockAfterTime(name);
-  }
-
-  static bool isCurrentOrUpcoming(String prayer, Timings t) {
-    final now = nowHHmm();
-    final wajib = [
-      ('subuh', t.subuh),
-      ('dzuhur', t.dzuhur),
-      ('ashar', t.ashar),
-      ('maghrib', t.maghrib),
-      ('isya', t.isya),
-    ];
-    for (final (name, time) in wajib) {
-      if (name == prayer) return isAfter(time, now);
-    }
-    return false;
   }
 
   static StreakState _updStreak(StreakState s, String today, String yest) {
@@ -1101,7 +1091,7 @@ class GameService {
     }
   }
 
-  static String _adzanFor(String prayer, Timings t) => switch (prayer) {
+  static String adzanFor(String prayer, Timings t) => switch (prayer) {
     'subuh' => t.subuh,
     'dzuhur' => t.dzuhur,
     'ashar' => t.ashar,
@@ -1109,69 +1099,6 @@ class GameService {
     'isya' => t.isya,
     _ => '',
   };
-
-  /// Mengembalikan sholat yang sedang aktif (wajib atau sunnah Dhuha).
-  /// Kalau tidak ada wajib yang aktif, tampilkan next wajib atau Dhuha.
-  /// [l10n] wajib: label HUD ikut bahasa aktif, bukan literal Indonesia.
-  static ({String name, String time, String label, bool isSunnah})
-  currentPrayerInfo(Timings t, AppL10n l10n) {
-    final now = nowHHmm();
-    if (_isBetween(now, t.subuh, t.terbit)) {
-      return (
-        name: 'Subuh',
-        time: t.subuh,
-        label: l10n.jdPageTitle,
-        isSunnah: false,
-      );
-    }
-    if (_isBetween(now, t.dzuhur, t.ashar)) {
-      return (
-        name: 'Dzuhur',
-        time: t.dzuhur,
-        label: l10n.jdPageTitle,
-        isSunnah: false,
-      );
-    }
-    if (_isBetween(now, t.ashar, t.maghrib)) {
-      return (
-        name: 'Ashar',
-        time: t.ashar,
-        label: l10n.jdPageTitle,
-        isSunnah: false,
-      );
-    }
-    if (_isBetween(now, t.maghrib, t.isya)) {
-      return (
-        name: 'Maghrib',
-        time: t.maghrib,
-        label: l10n.jdPageTitle,
-        isSunnah: false,
-      );
-    }
-    if (_isBetweenWrap(now, t.isya, t.subuh)) {
-      return (
-        name: 'Isya',
-        time: t.isya,
-        label: l10n.jdPageTitle,
-        isSunnah: false,
-      );
-    }
-    if (_isBetween(now, t.terbit, t.dzuhur)) {
-      return (
-        name: 'Dhuha',
-        time: t.dhuha,
-        label: l10n.homeLabelSunnahDhuha,
-        isSunnah: true,
-      );
-    }
-    // Fallback: seharusnya tidak terjadi.
-    return (
-      name: 'Subuh',
-      time: t.subuh,
-      label: l10n.homeLabelMenujuWaktu,
-      isSunnah: false,
-    );
-  }
 
   /// Re-evaluate daily quest progress from today's prayer logs + zikir count.
   /// Preserves claimed quests (they stay as-is).
@@ -1386,16 +1313,10 @@ class GameService {
     );
     final updatedLogs = [...state.prayerLog, newLog];
 
-    var xpGained = switch (prayer) {
-      'subuh' => 30,
-      'dzuhur' => 20,
-      'ashar' => 20,
-      'maghrib' => 25,
-      'isya' => 25,
-      // sunnah: on-time 15, catch-up lebih kecil (critique konsep hadiah
-      // on-time selalu kembali lebih baik daripada telat).
-      _ => catchUp ? sunnahCatchUpXp : 15,
-    };
+    var xpGained = wajibXp[prayer] ??
+        // sunnah: on-time 15, catch-up lebih kecil (critique konsep hadiah
+        // on-time selalu kembali lebih baik daripada telat).
+        (catchUp ? sunnahCatchUpXp : 15);
 
     final isHeroCompletor =
         type == 'wajib' &&
@@ -1486,16 +1407,10 @@ class GameService {
         .firstOrNull;
     if (logItem == null) return _cache;
 
-    var xpLost = switch (prayer) {
-      'subuh' => 30,
-      'dzuhur' => 20,
-      'ashar' => 20,
-      'maghrib' => 25,
-      'isya' => 25,
-      // Symmetric dgn logPrayer: sunnah catch-up yang di-unlog balikin
-      // jumlaht yang sama (10, bukan 15).
-      _ => logItem.catchUp ? sunnahCatchUpXp : 15,
-    };
+    var xpLost = wajibXp[prayer] ??
+        // Symmetric dgn logPrayer: sunnah catch-up yang di-unlog balikin
+        // jumlaht yang sama (10, bukan 15).
+        (logItem.catchUp ? sunnahCatchUpXp : 15);
 
     // Apakah sebelum unlog ini 5/5 sudah lengkap? Kalau iya, prayer ini yang
     // memicu hero bonus +50 XP dan hero streak. ponytail: gate on type — sunnah

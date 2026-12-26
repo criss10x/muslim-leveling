@@ -763,14 +763,6 @@ class AppL10nTr extends AppL10n {
   String get homeChestLocked => '5 farz namazı tamamlayın';
 
   @override
-  String get homeChestMetaOpened => 'AÇILDI';
-
-  @override
-  String homeChestMetaProgress(int done, int total) {
-    return '$done/$total FARZ';
-  }
-
-  @override
   String get homeChestOpenedLabel => 'SANDIK AÇILDI';
 
   @override
@@ -896,12 +888,6 @@ class AppL10nTr extends AppL10n {
   }
 
   @override
-  String get homeRingWajib => 'FARZ';
-
-  @override
-  String get homeRitualToday => 'BUGÜNKÜ İBADETLER';
-
-  @override
   String get homeSideDone => 'Bugün tamamlandı ✓';
 
   @override
@@ -974,9 +960,6 @@ class AppL10nTr extends AppL10n {
 
   @override
   String get homeUnitDays => 'gün';
-
-  @override
-  String get homeWajibQuest => 'FARZ GÖREVLERİ';
 
   @override
   String get homeXpToNextRank => 'SONRAKİ RÜTBE İÇİN XP';
@@ -3442,22 +3425,10 @@ class AppL10nTr extends AppL10n {
   }
 
   @override
-  String get homeCapsSunnah => 'SÜNNET';
-
-  @override
-  String get homeCapsLocked => 'KİLİTLİ';
-
-  @override
   String get homeCapsDone => 'TAMAMLANDI';
 
   @override
   String get homeCapsClaim => 'TALEP ET';
-
-  @override
-  String get homeLabelMenujuWaktu => 'VAKTE KALAN';
-
-  @override
-  String get homeLabelSunnahDhuha => 'DUHA SÜNNETİ';
 
   @override
   String get naikCapsProgressLevel => 'İLERLEME SEVİYESİ';
@@ -4009,4 +3980,41 @@ class AppL10nTr extends AppL10n {
   String situasiChooseCount(Object count) {
     return '$count seçenek';
   }
+
+  @override
+  String homeStageLog(String prayer, int xp) {
+    return '$prayer namazını kaydet · +$xp XP';
+  }
+
+  @override
+  String get homeStageAllDone => '5 vakit tamamlandı';
+
+  @override
+  String get homeStageOpenChest => 'Günlük sandığı aç';
+
+  @override
+  String get homeDotDone => 'kaydedildi';
+
+  @override
+  String get homeDotNow => 'vakti girdi, henüz kaydedilmedi';
+
+  @override
+  String get homeDotMissed => 'henüz kaydedilmedi';
+
+  @override
+  String get homeDotLocked => 'vakti girmedi';
+
+  @override
+  String homeUnlogTitle(String prayer) {
+    return '$prayer kaydı silinsin mi?';
+  }
+
+  @override
+  String get homeUnlogBody => 'Bu namazdan kazanılan XP geri alınır.';
+
+  @override
+  String get homeUnlogConfirm => 'Sil';
+
+  @override
+  String get homeLoadFailed => 'Ana sayfa yüklenemedi.';
 }

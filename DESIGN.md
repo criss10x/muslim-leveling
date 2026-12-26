@@ -238,7 +238,9 @@ Dua belas nada netral dan tiga sinyal; seluruh sistem hidup dari disiplin "tidak
 - **Headline** (w700, 32sp & 24sp, tinggi 1,25 / 1,33): judul bagian dan label tombol utama.
 - **Title** (w600, 20sp, tinggi 1,4): judul kartu dan app bar.
 - **Body** (w400, 16sp & 14sp, tinggi 1,5 / 1,43): isi. 14sp adalah ukuran kerja sehari-hari.
-- **Label** (w700, 12sp / 10sp, tinggi 1,33 / 1,4, `letterSpacing` 1,2px / 1,0px, KAPITAL): label HUD, nav, dan readout. `labelCapsSm` (10sp) untuk sel HUD yang lebih kecil.
+- **Body kecil** (`bodySm`, w400, 12sp, tinggi 1,33): teks pendamping. Ini ukuran proporsional terkecil.
+- **Label** (w700, 12sp / 11sp, tinggi 1,33 / 1,36, `letterSpacing` 1,2px / 1,0px, KAPITAL): label HUD, nav, dan readout. `labelCapsSm` (11sp) untuk sel HUD yang lebih kecil dan merupakan ukuran terkecil di app.
+- **Mono angka** (`mono(size)`, w700): jam dan derajat, supaya digitnya sejajar.
 - **Script** (w400, Amiri Quran, tinggi 2,0): teks Arab. Ukuran mengikuti konteks (ayat mushaf jauh lebih besar dari doa dalam daftar), tapi tingginya selalu 2,0 — teks Arab butuh napas vertikal.
 
 ### Named Rules
@@ -246,7 +248,7 @@ Dua belas nada netral dan tiga sinyal; seluruh sistem hidup dari disiplin "tidak
 
 **The Arabic Never Shrinks Rule.** Teks Arab tidak pernah memakai font latin dan tidak pernah diperkecil untuk menghemat ruang; yang menyesuaikan adalah tata letaknya.
 
-**The Token Type Rule.** Ukuran teks selalu diambil dari `AppText`, tidak ditulis langsung di layar. Ada 28 penulisan `fontSize:` langsung di `home_tab.dart` dan 22 di `profil_tab.dart`; itu utang yang tidak boleh bertambah.
+**The Token Type Rule.** Ukuran teks selalu diambil dari `AppText`, tidak ditulis langsung di layar. Ada 9 penulisan `fontSize:` langsung di `home_tab.dart` dan 13 di `profil_tab.dart`; itu utang yang tidak boleh bertambah. Kartu bagikan (dirender ke gambar) dan teks di dalam medali dikecualikan.
 
 ## Layout
 
@@ -293,7 +295,7 @@ Garis tepi selalu 1px fisik, dan selalu berasal dari keluarga rambut/outline —
 - **GhostButton (sekunder):** latar transparan, rambut 1px sian (alpha 0,4), label mono kapital sian. Dipakai untuk jalan keluar non-utama (lewati, nanti saja). Tidak pernah memakai emerald — kalau bisa ditekan tanpa menambah progres, warnanya bukan emerald.
 
 ### Chips
-- **Gaya:** pil dengan latar kartu/lekuk, teks label mono 10–12sp warna tinta samar, rambut 1px.
+- **Gaya:** pil dengan latar kartu/lekuk, teks label mono 11–12sp warna tinta samar, rambut 1px.
 - **Keadaan terpilih:** latar emerald/emas penuh dengan tinta di atasnya; tidak ada gradien, tidak ada bayangan.
 - **Chip penanda bahasa konten** (mis. "teks sumber berbahasa Indonesia") memakai ikon translate 14px dan muncul hanya saat bahasa aktif berbeda dari bahasa konten.
 
@@ -311,12 +313,15 @@ Garis tepi selalu 1px fisik, dan selalu berasal dari keluarga rambut/outline —
 
 ### Navigation
 - **Gaya:** bar solid di bawah, 5 tab, ikon outlined saat tidak aktif dan ikon terisi saat aktif.
-- **Teks:** label mono kapital 10sp di bawah ikon, dari ARB.
+- **Teks:** label mono kapital 11sp di bawah ikon, dari ARB.
 - **Keadaan:** aktif = emerald; tidak aktif = tinta samar. Tidak ada pil pemilih geser; tab yang aktif cukup berubah warna dan ikon.
 - **Layar lebar:** tetap bar bawah; rail lebar belum ada dan tidak boleh diciptakan tanpa keputusan produk.
 
 ### HudHeader (komponen khas)
 Ini komponen yang paling mengenali sistem ini: satu baris berisi label mono kapital, satu rambut 1px yang memenuhi sisa lebar, dan opsional satu readout angka di ujung kanan. Fungsinya memisahkan bagian tanpa perlu blok atau kotak. Dipakai di seluruh aplikasi untuk memisahkan seksi.
+
+### Panggung Sholat (komponen khas)
+Puncak Home (`HomeStage`): sholat yang sedang berjalan sebagai judul 40sp, hitung mundur sian, satu HeroButton, dan lima titik sholat. Ditulis langsung di atas langit, tanpa kartu. Hanya ada satu aksi utama; kalau tidak ada yang bisa dilakukan, tombolnya hilang, bukan dinonaktifkan. Titik sholat selalu berbeda **bentuk** per keadaan: isian emerald + cek (tercatat), cincin sian + titik (sekarang), cincin emerald + plus (terlewat, masih bisa dicatat), cincin samar kosong (belum masuk waktu). Keadaannya dihitung fungsi murni `homeFocusAt`; widget-nya hanya menggambar.
 
 ### Bar Progres (komponen khas)
 Trek berambut berbentuk pil dengan isian bergradien: emerald untuk XP/level, emas untuk hadiah/streak, sian untuk waktu yang berjalan. Mode bersegmen (5 bagian) dipakai untuk ibadah harian dengan pengisi-per-segmen dan glow hanya di tema malam. Isian selalu bergerak dari kiri dan dianimasikan dalam 800ms dengan `easeOutCubic`.

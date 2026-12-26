@@ -752,14 +752,6 @@ class AppL10nEn extends AppL10n {
   String get homeChestLocked => 'Complete all 5 obligatory prayers';
 
   @override
-  String get homeChestMetaOpened => 'OPENED';
-
-  @override
-  String homeChestMetaProgress(int done, int total) {
-    return '$done/$total OBLIGATORY';
-  }
-
-  @override
   String get homeChestOpenedLabel => 'CHEST OPENED';
 
   @override
@@ -885,12 +877,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get homeRingWajib => 'OBLIGATORY';
-
-  @override
-  String get homeRitualToday => 'TODAY\'S WORSHIP';
-
-  @override
   String get homeSideDone => 'Done today ✓';
 
   @override
@@ -963,9 +949,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get homeUnitDays => 'days';
-
-  @override
-  String get homeWajibQuest => 'OBLIGATORY QUEST';
 
   @override
   String get homeXpToNextRank => 'XP TO NEXT RANK';
@@ -3418,22 +3401,10 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get homeCapsSunnah => 'SUNNAH';
-
-  @override
-  String get homeCapsLocked => 'LOCKED';
-
-  @override
   String get homeCapsDone => 'DONE';
 
   @override
   String get homeCapsClaim => 'CLAIM';
-
-  @override
-  String get homeLabelMenujuWaktu => 'COUNTDOWN TO';
-
-  @override
-  String get homeLabelSunnahDhuha => 'SUNNAH DHUHA';
 
   @override
   String get naikCapsProgressLevel => 'PROGRESS LEVEL';
@@ -3984,4 +3955,41 @@ class AppL10nEn extends AppL10n {
   String situasiChooseCount(Object count) {
     return '$count options';
   }
+
+  @override
+  String homeStageLog(String prayer, int xp) {
+    return 'Log $prayer · +$xp XP';
+  }
+
+  @override
+  String get homeStageAllDone => 'All 5 prayers done';
+
+  @override
+  String get homeStageOpenChest => 'Open daily chest';
+
+  @override
+  String get homeDotDone => 'logged';
+
+  @override
+  String get homeDotNow => 'time is now, not logged yet';
+
+  @override
+  String get homeDotMissed => 'not logged yet';
+
+  @override
+  String get homeDotLocked => 'not time yet';
+
+  @override
+  String homeUnlogTitle(String prayer) {
+    return 'Delete $prayer log?';
+  }
+
+  @override
+  String get homeUnlogBody => 'The XP from this prayer will be removed.';
+
+  @override
+  String get homeUnlogConfirm => 'Delete';
+
+  @override
+  String get homeLoadFailed => 'Home failed to load.';
 }

@@ -442,13 +442,24 @@ class AppText {
         fontSize: 14, fontWeight: FontWeight.w400, height: 20 / 14,
         decoration: TextDecoration.none,
       );
+  /// Teks pendamping terkecil. Di bawah 12sp pakai [labelCapsSm], bukan
+  /// `bodyMd().copyWith(fontSize: …)`.
+  static TextStyle bodySm() => GoogleFonts.plusJakartaSans(
+        fontSize: 12, fontWeight: FontWeight.w400, height: 16 / 12,
+        decoration: TextDecoration.none,
+      );
   static TextStyle labelCaps() => GoogleFonts.jetBrainsMono(
         fontSize: 12, fontWeight: FontWeight.w700, height: 16 / 12, letterSpacing: 1.2,
         decoration: TextDecoration.none,
       );
-  /// Small caps label (nav, HUD cells). Prefer this over magic fontSize: 9/11.
+  /// Small caps label (nav, HUD cells). Prefer this over magic fontSize: 8/9/10.
   static TextStyle labelCapsSm() => GoogleFonts.jetBrainsMono(
-        fontSize: 10, fontWeight: FontWeight.w700, height: 14 / 10, letterSpacing: 1.0,
+        fontSize: 11, fontWeight: FontWeight.w700, height: 15 / 11, letterSpacing: 1.0,
+        decoration: TextDecoration.none,
+      );
+  /// Angka jam dan derajat: lebar digit tetap, jadi kolomnya lurus.
+  static TextStyle mono(double size) => GoogleFonts.jetBrainsMono(
+        fontSize: size, fontWeight: FontWeight.w700, height: 1.2,
         decoration: TextDecoration.none,
       );
   /// Teks Arab (Quran/hadis) — Amiri Quran, satu sumber agar tidak campur

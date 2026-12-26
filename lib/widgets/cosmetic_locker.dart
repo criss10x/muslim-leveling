@@ -193,7 +193,7 @@ class _CosmeticLockerState extends State<CosmeticLocker> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: AppSpacing.sm,
           crossAxisSpacing: AppSpacing.sm,
-          childAspectRatio: 0.8,
+          childAspectRatio: 0.72,
           children: items.map((c) {
             final allowed = CosmeticService.isAllowed(
               state,
@@ -249,8 +249,7 @@ class _CosmeticLockerState extends State<CosmeticLocker> {
                       const SizedBox(height: 4),
                       Text(
                         c.name,
-                        style: AppText.bodyMd().copyWith(
-                          fontSize: 10,
+                        style: AppText.bodySm().copyWith(
                           color: owned
                               ? AppColors.onSurface
                               : AppColors.onSurfaceVariant,
@@ -264,7 +263,6 @@ class _CosmeticLockerState extends State<CosmeticLocker> {
                         c.rarity.label,
                         style: AppText.labelCapsSm().copyWith(
                           color: rarityColor,
-                          fontSize: 8,
                           letterSpacing: 0.6,
                         ),
                         maxLines: 1,
@@ -272,13 +270,16 @@ class _CosmeticLockerState extends State<CosmeticLocker> {
                       ),
                       if (stateLabel != null) ...[
                         const SizedBox(height: 3),
-                        Text(
-                          stateLabel,
-                          style: AppText.labelCapsSm().copyWith(
-                            color: locked
-                                ? AppColors.goldInk
-                                : AppColors.primary,
-                            fontSize: 9,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            stateLabel,
+                            style: AppText.labelCapsSm().copyWith(
+                              color: locked
+                                  ? AppColors.goldInk
+                                  : AppColors.primary,
+                              letterSpacing: 0,
+                            ),
                           ),
                         ),
                       ],

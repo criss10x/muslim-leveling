@@ -8,8 +8,8 @@ import 'package:muslim_leveling/screens/home_tab.dart';
 import 'package:muslim_leveling/theme/app_icons.dart';
 import 'helpers/app_wrap.dart';
 
-// ponytail: runnable check untuk kesesuaian ring "SUNNAH" di tab Home dengan
-// daftar quest sunnah. Tiga jalur yang dulu bisa drift diam-diam:
+// ponytail: runnable check untuk kesesuaian hitungan sunnah di judul Bonus
+// Quest dengan daftar quest sunnah. Dulu hitungan ini berupa ring. Tiga jalur yang dulu bisa drift diam-diam:
 //  (a) denominator ring `/8` literal, terpisah dari daftar baris Bonus Quest —
 //      sudah pernah 9 baris vs ring 8 tanpa satu tes pun gagal (lihat 0b26de2).
 //  (b) numerator menghitung SEMUA log ber-key `rawatib*`, termasuk key legacy
@@ -120,7 +120,7 @@ void main() {
     expect(
       find.text('0/$rows'),
       findsOneWidget,
-      reason: 'label ring harus "0/$rows" ($rows baris dirender). Denominator '
+      reason: 'judul harus memuat "0/$rows" ($rows baris dirender). Denominator '
           'hardcoded akan berbeda begitu daftarnya bukan $rows baris.',
     );
   });
